@@ -13,15 +13,15 @@
 
 | Test Case ID | Title | Priority | Spec File | Status |
 |--------------|-------|----------|-----------|--------|
-| TC-001 | Homepage loads without errors | P0 | `homepage.spec.ts` | Planned |
-| TC-002 | Desktop nav anchors scroll to sections | P1 | `navigation.spec.ts` | Planned |
-| TC-003 | Mobile hamburger drawer opens/closes | P1 | `navigation.spec.ts` | Planned |
-| TC-004 | Expertise tabs switch with ARIA state | P1 | `expertise-tabs.spec.ts` | Planned |
-| TC-005 | CV download returns valid PDF | P0 | `cv-download.spec.ts` | Planned |
-| TC-006 | External links have correct attributes | P0 | `external-links.spec.ts` | Planned |
-| TC-007 | Responsive layout at 3 viewports | P1 | `responsive-layout.spec.ts` | Planned |
-| TC-008 | Accessibility baseline (critical/serious) | P2 | `accessibility.spec.ts` | Planned |
-| TC-009 | Portfolio card renders with links | P2 | `portfolio-card.spec.ts` | Planned |
+| TC-001 | Homepage loads without errors | P0 | `homepage.spec.ts` | Done |
+| TC-002 | Desktop nav anchors scroll to sections | P1 | `navigation.spec.ts` | Done |
+| TC-003 | Mobile hamburger drawer opens/closes | P1 | `navigation.spec.ts` | Done |
+| TC-004 | Expertise tabs switch with ARIA state | P1 | `expertise-tabs.spec.ts` | Done |
+| TC-005 | CV download returns valid PDF | P0 | `cv-download.spec.ts` | Done |
+| TC-006 | External links have correct attributes | P0 | `external-links.spec.ts` | Done |
+| TC-007 | Responsive layout at 3 viewports | P1 | `responsive-layout.spec.ts` | Done |
+| TC-008 | Accessibility baseline (critical/serious) | P2 | `accessibility.spec.ts` | Done |
+| TC-009 | Portfolio card renders with links | P2 | `portfolio-card.spec.ts` | Done |
 
 ---
 
