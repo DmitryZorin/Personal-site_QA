@@ -5,7 +5,7 @@
 - Do NOT add Next.js application source code or local `webServer` startup commands here; all tests target the deployed URL via `BASE_URL` (defaulting to `https://dmitry-zorin-qa.vercel.app`).
 
 ## 2. Skills & QA Standards
-- Always leverage the specialized QA skills in `.cline/skills/` (`playwright-automation`, `accessibility-testing`, `test-reliability`, `ci-cd-integration`, `test-planning`, `test-case-design`) and project context in `.agents/qa-project-context.md`.
+- Always leverage the specialized QA skills in `.cline/skills/` (`playwright-automation`, `accessibility-testing`, `test-reliability`, `ci-cd-integration`, `test-planning`, `qa-report-humanizer`) and project context in `.agents/qa-project-context.md`.
 - Preserve open-source MIT license and author metadata headers inside `.cline/skills/*/SKILL.md`.
 - Keep `docs/qa/TEST_PLAN.md` and `docs/qa/TEST_CASES.md` synchronized with any changes in `tests/`.
 

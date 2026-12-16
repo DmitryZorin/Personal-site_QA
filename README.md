@@ -15,7 +15,7 @@ This repository contains Playwright-based end-to-end tests, Page Object Model (P
 | **Page Object Model** | `tests/fixtures/page-objects/` — `HomePage`, `NavPage`, `ExpertisePage`, `FooterPage` encapsulate accessible locators (`getByRole` > `getByLabel` > `getByTestId`) |
 | **Custom fixtures** | `tests/fixtures/test-base.ts` — `expectNoConsoleErrors()`, `expectNoNetworkErrors()`, `axe()`; `prefers-reduced-motion` enforced globally |
 | **Viewports** | 3 Playwright projects: Chromium desktop (1280×720), Mobile Chrome Pixel 5 (393×851), Mobile Safari iPhone 12 (390×844) |
-| **CI** | GitHub Actions — typecheck → E2E, artifacts (report + results) on every run |
+| **CI** | GitHub Actions — typecheck → E2E; `playwright-report/` uploaded every run, `test-results/` uploaded when failure artifacts are produced |
 
 ## Test Coverage (TC-001 → TC-009)
 
@@ -83,7 +83,7 @@ GitHub Actions (`.github/workflows/e2e.yml`) runs on:
 - **weekly schedule** (Sundays 02:00 UTC)
 - **workflow_dispatch** (optional `base_url` input)
 
-Each run executes `npm run typecheck` then `npm run test:e2e`, and uploads `playwright-report/` and `test-results/` as artifacts.
+Each run executes `npm run typecheck` then `npm run test:e2e`, uploads `playwright-report/` as an artifact, and uploads `test-results/` when failure artifacts are produced.
 
 ## Credits
 

@@ -1,7 +1,7 @@
 # Test Plan: Portfolio Website E2E Automation
 
 **Project:** Dmitry Zorin — QA Engineer Portfolio  
-**Repository:** https://github.com/DmitryZorin/Personal-site  
+**Repository:** https://github.com/DmitryZorin/Personal-site_QA  
 **SUT:** https://dmitry-zorin-qa.vercel.app  
 **Test Framework:** Playwright (TypeScript)  
 **Version:** 1.0  
@@ -42,8 +42,6 @@ Validate the portfolio website's functional, responsive, and accessibility requi
 |------|-----------|
 | Live external requests to GitHub/LinkedIn/social platforms | Attribute-only verification prevents rate limits, flakiness, and privacy exposure; external site availability is out of our control |
 | CV PDF content parsing/validation | Binary parsing adds complexity without validating UX; we verify only HTTP response correctness |
-| Visual regression testing | Not in Phase 2 scope; layout assertions cover responsive breakpoints |
-| Companion API + Database Integrity project | Separate repository (Phase 3 / PLAN.md) |
 | Load/performance testing | Out of scope for E2E suite; Vercel handles production perf |
 
 ---
@@ -183,5 +181,3 @@ Axe-core scans homepage, Expertise tabs, mobile drawer.
 | Role | Name | Date |
 |------|------|------|
 | QA Engineer | Dmitry Zorin | 2026-12-16 |
-
-**Next:** CI workflow → validation against live URL → README.md.
