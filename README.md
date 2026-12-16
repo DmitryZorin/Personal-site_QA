@@ -1,5 +1,7 @@
 # Personal-site_QA
 
+![Playwright E2E Tests](https://github.com/DmitryZorin/Personal-site_QA/actions/workflows/e2e.yml/badge.svg)
+
 Standalone E2E & accessibility test suite for the deployed portfolio website: **[https://dmitry-zorin-qa.vercel.app](https://dmitry-zorin-qa.vercel.app)**.
 
 This repository contains Playwright-based end-to-end tests, Page Object Model (POM) page objects, custom fixtures, and `@axe-core/playwright` accessibility audits — all targeting the live production deployment.
