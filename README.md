@@ -1,6 +1,6 @@
-# Personal-site
+# Personal-site_QA
 
-![Playwright E2E Tests](https://github.com/DmitryZorin/Personal-site/actions/workflows/e2e.yml/badge.svg)
+![Playwright E2E Tests](https://github.com/DmitryZorin/Personal-site_QA/actions/workflows/e2e.yml/badge.svg)
 
 Standalone E2E & accessibility test suite for the deployed portfolio website: **[https://dmitry-zorin-qa.vercel.app](https://dmitry-zorin-qa.vercel.app)**.
 
@@ -94,6 +94,6 @@ QA skills and patterns in `.cline/skills/` are published under the MIT license:
 - `ci-cd-integration` — GitHub Actions workflow design
 - `test-planning`, `test-case-design`, `test-reliability`, `qa-report-humanizer`
 
-Repository: https://github.com/DmitryZorin/Personal-site  |  SUT: https://dmitry-zorin-qa.vercel.app
+Repository: https://github.com/DmitryZorin/Personal-site_QA  |  SUT: https://dmitry-zorin-qa.vercel.app
 
 License: MIT
