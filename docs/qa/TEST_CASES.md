@@ -124,7 +124,7 @@
 
 **Expected:**
 - GitHub: `https://github.com/DmitryZorin`
-- LinkedIn: `https://www.linkedin.com/in/dmitry-zorin-ramat-gan/`
+- LinkedIn: `https://www.linkedin.com/in/dmitry-zorin`
 - Both have `target="_blank"`, `rel="noreferrer"`
 - Uses `NavPage.getGitHubLink()`, `FooterPage.getSocialLinks()` POMs
 
@@ -174,12 +174,12 @@
 1. Scroll to #projects
 2. Assert card title: "Playwright E2E + CI/CD Automation Suite"
 3. Assert stack tags: Playwright, TypeScript, GitHub Actions, axe-core
-4. Assert CTA link: `href` = `https://github.com/DmitryZorin/Portfolio/tree/main/tests`
+4. Assert CTA link: `href` = `https://github.com/DmitryZorin/Personal-site_QA`
 5. Assert `target="_blank"`, `rel="noreferrer"`
 
 **Expected:**
 - Card visible with correct content
-- CTA points to `/tests` folder
+- CTA points to the Personal-site_QA repo
 - Optional second link to `/docs/qa` if implemented
 - Uses accessible queries: `getByRole`, `getByText`
 
@@ -190,7 +190,7 @@
 **When to Update:**
 - New section ? add TC
 - Locator change ? update POM
-- External URL change ? update `src/data/profile.ts`
+- External URL change ? update spec URL constants + TEST_CASES.md (standalone repo, no website `src/`)
 - Breakpoint change ? update TC-007
 
 **Version History:**
