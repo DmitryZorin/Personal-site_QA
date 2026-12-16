@@ -1,0 +1,26 @@
+{
+  "name": "personal-site_qa",
+  "version": "1.0.0",
+  "description": "Standalone E2E & accessibility test suite for https://dmitry-zorin-qa.vercel.app",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": ["playwright", "e2e", "accessibility", "axe-core", "qa"],
+  "author": "Dmitry Zorin",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  }
+}

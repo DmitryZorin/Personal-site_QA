@@ -1,0 +1,187 @@
+# Test Plan: Portfolio Website E2E Automation
+
+**Project:** Dmitry Zorin — QA Engineer Portfolio  
+**Repository:** https://github.com/DmitryZorin/Personal-site_QA  
+**SUT:** https://dmitry-zorin-qa.vercel.app  
+**Test Framework:** Playwright (TypeScript)  
+**Version:** 1.0  
+**Date:** 2026-12-16  
+**Author:** Dmitry Zorin  
+
+---
+
+## 1. Purpose
+
+Validate the portfolio website's functional, responsive, and accessibility requirements through automated end-to-end testing. This test suite demonstrates production-grade QA automation practices including Page Object Model architecture, multi-viewport testing, ARIA-aware component validation, and CI/CD integration.
+
+**Goals:**
+- Ensure critical user journeys work reliably across desktop and mobile viewports
+- Catch regressions in navigation, interactive components, and asset delivery
+- Validate accessibility baseline (WCAG critical/serious violations)
+- Provide fast feedback loop in CI/CD pipeline
+- Showcase QA engineering capability to hiring managers and technical leads
+
+---
+
+## 2. Scope
+
+### 2.1 In Scope
+
+| Category | Coverage |
+|----------|----------|
+| **Functional** | Homepage load with zero errors; navigation anchor scrolling (desktop); mobile hamburger drawer; Expertise tab switching with ARIA state management; CV PDF download validation; external link attributes (GitHub, LinkedIn) |
+| **Responsive** | Layout correctness at 3 viewports: Chromium desktop (1280×720), Mobile Chrome Pixel 5 (393×851), Mobile Safari iPhone 12 (390×844); no horizontal overflow at narrow widths |
+| **Console Health** | Zero `console.error` messages; zero uncaught page exceptions; zero failed network requests (4xx/5xx for same-origin resources) |
+| **Accessibility** | Axe-core scan for critical and serious WCAG violations; ARIA `role`/`aria-selected` validation on interactive tabs |
+| **Assets** | CV PDF file returns 200 OK with `content-type: application/pdf` and `content-disposition: attachment` |
+| **SEO/Metadata** | Skip-link present and functional; `og:url`, `og:image` metadata set (smoke check only) |
+
+### 2.2 Out of Scope
+
+| Item | Rationale |
+|------|-----------|
+| Live external requests to GitHub/LinkedIn/social platforms | Attribute-only verification prevents rate limits, flakiness, and privacy exposure; external site availability is out of our control |
+| CV PDF content parsing/validation | Binary parsing adds complexity without validating UX; we verify only HTTP response correctness |
+| Visual regression testing | Not in Phase 2 scope; layout assertions cover responsive breakpoints |
+| Companion API + Database Integrity project | Separate repository (Phase 3 / PLAN.md) |
+| Load/performance testing | Out of scope for E2E suite; Vercel handles production perf |
+
+---
+
+## 3. Risk Analysis & Test Prioritization
+
+| Priority | Risk | Test Coverage | Impact if Missed |
+|----------|------|---------------|------------------|
+| **P0** | Homepage does not load or throws console errors | TC-001 | Site appears broken; immediate bounce |
+| **P0** | CV download link broken (404 or wrong content-type) | TC-005 | Core user goal blocked; unprofessional |
+| **P0** | External links malformed (missing `rel="noreferrer"` or invalid `href`) | TC-006 | Privacy/security issue; broken LinkedIn/GitHub links |
+| **P1** | Desktop nav anchors do not scroll to sections | TC-002 | Navigation broken on primary viewport |
+| **P1** | Mobile drawer does not open/close cleanly | TC-003 | Mobile UX broken (significant traffic share) |
+| **P1** | Expertise tabs do not switch or ARIA state incorrect | TC-004 | Interactive demo broken; a11y regression |
+| **P1** | Responsive layout breaks at narrow viewports | TC-007 | Mobile users see horizontal overflow / broken layout |
+| **P2** | Accessibility violations (critical/serious) | TC-008 | WCAG compliance gap; impacts users with disabilities |
+| **P2** | Portfolio project card does not render | TC-009 | Meta-test: new card showcasing this test suite |
+
+**Failure Tolerance:**
+- P0 failures block CI/CD pipeline merge
+- P1 failures block merge (warning threshold configurable)
+- P2 failures advisory only; logged for manual review
+
+---
+
+## 4. Test Environments & Viewports
+
+### 4.1 Browsers & Devices (Playwright Projects)
+
+| Project Name | Browser | Viewport | Device Emulation | Use Case |
+|--------------|---------|----------|------------------|----------|
+| `chromium-desktop` | Chromium | 1280×720 | None | Desktop users (primary) |
+| `mobile-chrome` | Chromium | 393×851 | Pixel 5 | Android mobile |
+| `mobile-safari` | WebKit | 390×844 | iPhone 12 | iOS mobile |
+
+**Rationale:**
+- Chromium desktop covers majority of portfolio site visitors (recruiters on laptops)
+- Pixel 5 / iPhone 12 represent modern mobile viewports commonly used for quick profile reviews
+- All 3 projects run in parallel via Playwright's native multi-project execution
+
+### 4.2 Test Server
+
+- **Target:** Deployed portfolio at `https://dmitry-zorin-qa.vercel.app` (overridable via `BASE_URL` env var)
+- **No local server:** This standalone QA repo runs tests directly against the deployed URL; no `webServer`, `npm run dev`, or `npm run start` is used.
+- **CI:** Tests run against the live deployment, ensuring production parity.
+
+---
+
+## 5. Test Data & Fixtures Strategy
+
+### 5.1 Test Data Sources
+
+| Data Type | Source | Notes |
+|-----------|--------|-------|
+| Navigation links | Deployed site DOM | GitHub, LinkedIn, CV URLs — asserted directly against rendered page |
+| Expertise tabs | Deployed site DOM | Tab labels, panel content — validated against rendered DOM |
+| CV file path | Deployed site | `https://dmitry-zorin-qa.vercel.app/CV_Dmitry_Zorin_QA_Engineer.pdf` |
+| Section IDs | Deployed site DOM | `#about`, `#expertise`, `#career`, `#projects`, `#contact` |
+
+**No external test data or mocks required** — all assertions target the live deployed DOM.
+
+### 5.2 Custom Playwright Fixtures
+
+| Fixture Name | Purpose | Implementation |
+|--------------|---------|----------------|
+| `expectNoConsoleErrors()` | Asserts zero `console.error` or `page.on('pageerror')` events | `tests/fixtures/test-base.ts` |
+| `expectNoNetworkErrors()` | Asserts zero failed same-origin HTTP responses (4xx/5xx) | `tests/fixtures/test-base.ts` |
+| `axe` | Runs axe-core accessibility scan; fails on critical/serious | `@axe-core/playwright` integration |
+
+### 5.3 Page Object Model (POM)
+
+| POM Class | File | Encapsulates |
+|-----------|------|--------------|
+| `HomePage` | `tests/fixtures/page-objects/HomePage.ts` | Section navigation, reveal animation waits |
+| `NavPage` | `tests/fixtures/page-objects/NavPage.ts` | Desktop anchors, mobile drawer, CV/social buttons |
+| `ExpertisePage` | `tests/fixtures/page-objects/ExpertisePage.ts` | Tab interaction, ARIA state, panel content |
+| `FooterPage` | `tests/fixtures/page-objects/FooterPage.ts` | Footer CV link, quick links, social icons |
+
+**POM Benefits:**
+- Encapsulates locators (accessible queries: `getByRole`, `getByLabel`, `getByText`)
+- Reusable actions across multiple specs
+- Single source of truth for selectors — minimizes maintenance on UI changes
+
+---
+
+## 6. CI/CD Integration
+
+### 6.1 Entry Criteria
+
+- `npx tsc --noEmit` passes with zero TypeScript errors
+- Node.js 20.x installed; Playwright browsers installed
+- `BASE_URL` points to the deployed target (default `https://dmitry-zorin-qa.vercel.app`)
+
+### 6.2 Exit Criteria
+
+- All **P0** tests pass (homepage load, CV download, external links)
+- All **P1** tests pass (navigation, tabs, responsive)
+- **P2** tests advisory only (accessibility violations logged but non-blocking)
+- Playwright HTML report generated; on failure: traces/screenshots uploaded
+- No zombie Node processes left running
+
+### 6.3 CI Workflow
+
+| Job | Command | Dependencies |
+|-----|---------|--------------|
+| `typecheck` | `npx tsc --noEmit` | — |
+| `e2e` | `npm run test:e2e` | `typecheck` |
+
+Retry = 2 in CI; artifacts uploaded on failure (30-day retention).
+
+---
+
+## 7. Test Execution Strategy
+
+**Retries:** Local = 0, CI = 2 (tolerate infra flakiness)  
+**Philosophy:** Test passing on retry = failing until root cause diagnosed  
+**No arbitrary sleeps** — use web-first assertions (`toBeVisible()`, `toHaveAttribute()`)
+
+**Animation handling:**
+- `prefers-reduced-motion` enforced in test fixtures so reveal animations resolve immediately
+
+---
+
+## 8. Accessibility Testing
+
+| Severity | Action |
+|----------|--------|
+| Critical/Serious | Fail CI |
+| Moderate/Minor | Log warning |
+
+Axe-core scans homepage, Expertise tabs, mobile drawer.
+
+---
+
+## 9. Sign-Off
+
+| Role | Name | Date |
+|------|------|------|
+| QA Engineer | Dmitry Zorin | 2026-12-16 |
+
+**Next:** CI workflow → validation against live URL → README.md.

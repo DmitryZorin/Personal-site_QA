@@ -1,0 +1,200 @@
+# Test Cases: Portfolio Website E2E Automation
+
+**Project:** Dmitry Zorin — QA Engineer Portfolio  
+**Repository:** https://github.com/DmitryZorin/Portfolio  
+**Test Framework:** Playwright (TypeScript)  
+**Version:** 1.0  
+**Date:** 2026-12-16  
+**Author:** Dmitry Zorin  
+
+---
+
+## Test Case Traceability Matrix
+
+| Test Case ID | Title | Priority | Spec File | Status |
+|--------------|-------|----------|-----------|--------|
+| TC-001 | Homepage loads without errors | P0 | `homepage.spec.ts` | Planned |
+| TC-002 | Desktop nav anchors scroll to sections | P1 | `navigation.spec.ts` | Planned |
+| TC-003 | Mobile hamburger drawer opens/closes | P1 | `navigation.spec.ts` | Planned |
+| TC-004 | Expertise tabs switch with ARIA state | P1 | `expertise-tabs.spec.ts` | Planned |
+| TC-005 | CV download returns valid PDF | P0 | `cv-download.spec.ts` | Planned |
+| TC-006 | External links have correct attributes | P0 | `external-links.spec.ts` | Planned |
+| TC-007 | Responsive layout at 3 viewports | P1 | `responsive-layout.spec.ts` | Planned |
+| TC-008 | Accessibility baseline (critical/serious) | P2 | `accessibility.spec.ts` | Planned |
+| TC-009 | Portfolio card renders with links | P2 | `portfolio-card.spec.ts` | Planned |
+
+---
+
+## TC-001: Homepage Loads Without Errors
+
+**Priority:** P0  
+**Component:** Homepage  
+
+**Steps:**
+1. Navigate to `/`
+2. Wait for `networkidle`
+3. Inspect console/network
+4. Check 5 main sections render
+
+**Expected:**
+- 200 OK, zero console errors, zero failed requests
+- Sections visible: #about, #expertise, #career, #projects, #contact
+- Uses `expectNoConsoleErrors()`, `expectNoNetworkErrors()` fixtures
+
+---
+
+## TC-002: Desktop Nav Anchors
+
+**Priority:** P1  
+**Component:** Nav (desktop ?1024px)
+
+**Steps:**
+1. Click each nav link (About, Expertise, Career, Projects, Contact)
+2. Assert target section in viewport
+
+**Expected:**
+- Smooth scroll to section ID
+- Section visible via `toBeInViewport()`
+- Uses `NavPage.clickNavLink(label)` POM
+
+---
+
+## TC-003: Mobile Hamburger Drawer
+
+**Priority:** P1  
+**Component:** Nav (mobile ?768px)
+
+**Steps:**
+1. Assert hamburger visible, desktop nav hidden
+2. Click hamburger ? drawer opens
+3. Click nav link ? drawer closes, page scrolls
+
+**Expected:**
+- Drawer opens/closes cleanly
+- Links navigate and close drawer
+- Uses `NavPage.openMobileMenu()`, `isMobileMenuOpen()` POMs
+
+---
+
+## TC-004: Expertise Tabs ARIA State
+
+**Priority:** P1  
+**Component:** Expertise tabs
+
+**Steps:**
+1. Scroll to #expertise
+2. Assert 4 tabs with `role="tab"`, `aria-selected`
+3. Click each tab ? assert ARIA state updates, panel content correct
+
+**Expected:**
+- Clicked tab: `aria-selected="true"`
+- Other tabs: `aria-selected="false"`
+- Panel content matches `src/data/expertise.ts`
+- Uses `ExpertisePage.clickTab()`, `getActiveTab()`, `getActivePanel()` POMs
+
+---
+
+## TC-005: CV Download Returns Valid PDF
+
+**Priority:** P0  
+**Component:** CV button/link
+
+**Steps:**
+1. Locate CV button in Nav
+2. Assert `href` ends with `.pdf`, `download` attr present
+3. Click ? intercept response
+4. Assert 200 OK, `content-type: application/pdf`, `content-disposition: attachment`
+
+**Expected:**
+- CV link: `/CV_Dmitry_Zorin_QA_Engineer.pdf`
+- Response headers correct
+- Uses `NavPage.getCVButton()`, `page.waitForEvent('response')`
+
+---
+
+## TC-006: External Links Attributes
+
+**Priority:** P0  
+**Component:** GitHub/LinkedIn links
+
+**Steps:**
+1. Locate GitHub/LinkedIn icons (Nav + Footer)
+2. Assert `href`, `target="_blank"`, `rel="noreferrer"`, `aria-label`
+3. **No live external requests** (attribute validation only)
+
+**Expected:**
+- GitHub: `https://github.com/DmitryZorin`
+- LinkedIn: `https://www.linkedin.com/in/dmitry-zorin-ramat-gan/`
+- Both have `target="_blank"`, `rel="noreferrer"`
+- Uses `NavPage.getGitHubLink()`, `FooterPage.getSocialLinks()` POMs
+
+---
+
+## TC-007: Responsive Layout
+
+**Priority:** P1  
+**Component:** Entire site
+
+**Steps:**
+1. Desktop (1280�720): inline nav, inline tabs, 2-col projects
+2. Mobile (Pixel 5, iPhone 12): hamburger nav, 2�2 tabs grid, 1-col projects
+3. Assert no horizontal overflow
+
+**Expected:**
+- Layouts correct per viewport
+- No `overflow-x: scroll`
+- Playwright projects handle viewport switching
+
+---
+
+## TC-008: Accessibility Baseline
+
+**Priority:** P2  
+**Component:** Homepage
+
+**Steps:**
+1. Navigate to `/`, scroll to bottom
+2. Run `await axe(page)`
+3. Assert zero `critical`/`serious` violations
+4. Log `moderate`/`minor` as warnings (non-blocking)
+
+**Expected:**
+- Zero WCAG critical/serious violations
+- Moderate/minor logged only
+- Uses `axe` fixture from `test-base.ts`
+
+---
+
+## TC-009: Portfolio Card Renders
+
+**Priority:** P2  
+**Component:** Projects section (Playwright E2E card)
+
+**Steps:**
+1. Scroll to #projects
+2. Assert card title: "Playwright E2E + CI/CD Automation Suite"
+3. Assert stack tags: Playwright, TypeScript, GitHub Actions, axe-core
+4. Assert CTA link: `href` = `https://github.com/DmitryZorin/Portfolio/tree/main/tests`
+5. Assert `target="_blank"`, `rel="noreferrer"`
+
+**Expected:**
+- Card visible with correct content
+- CTA points to `/tests` folder
+- Optional second link to `/docs/qa` if implemented
+- Uses accessible queries: `getByRole`, `getByText`
+
+---
+
+## Maintenance
+
+**When to Update:**
+- New section ? add TC
+- Locator change ? update POM
+- External URL change ? update `src/data/profile.ts`
+- Breakpoint change ? update TC-007
+
+**Version History:**
+
+| Version | Date | Author | Changes |
+|---------|------|--------|---------|--------|
+| 1.0 | 2026-12-16 | Dmitry Zorin | Initial test cases (TC-001 to TC-009) |

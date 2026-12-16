@@ -1,0 +1,97 @@
+# Personal-site_QA
+
+Standalone E2E & accessibility test suite for the deployed portfolio website: **[https://dmitry-zorin-qa.vercel.app](https://dmitry-zorin-qa.vercel.app)**.
+
+This repository contains Playwright-based end-to-end tests, Page Object Model (POM) page objects, custom fixtures, and `@axe-core/playwright` accessibility audits — all targeting the live production deployment.
+
+## Architecture
+
+| Layer | Description |
+|-------|-------------|
+| **Test runner** | [Playwright Test](https://playwright.dev/) (TypeScript, strict mode) |
+| **Accessibility** | [@axe-core/playwright](https://github.com/dequelabs/axe-core-npm/tree/axe-core-playwright) — WCAG critical/serious violation scans |
+| **Page Object Model** | `tests/fixtures/page-objects/` — `HomePage`, `NavPage`, `ExpertisePage`, `FooterPage` encapsulate accessible locators (`getByRole` > `getByLabel` > `getByTestId`) |
+| **Custom fixtures** | `tests/fixtures/test-base.ts` — `expectNoConsoleErrors()`, `expectNoNetworkErrors()`, `axe()`; `prefers-reduced-motion` enforced globally |
+| **Viewports** | 3 Playwright projects: Chromium desktop (1280×720), Mobile Chrome Pixel 5 (393×851), Mobile Safari iPhone 12 (390×844) |
+| **CI** | GitHub Actions — typecheck → E2E, artifacts (report + results) on every run |
+
+## Test Coverage (TC-001 → TC-009)
+
+| ID | Priority | Spec | Description |
+|----|----------|------|-------------|
+| TC-001 | P0 | `homepage.spec.ts` | Homepage loads without console/network errors |
+| TC-002 | P1 | `navigation.spec.ts` | Desktop nav anchors scroll to sections |
+| TC-003 | P1 | `navigation.spec.ts` | Mobile hamburger drawer opens/closes |
+| TC-004 | P1 | `expertise-tabs.spec.ts` | Expertise tabs switch with ARIA state |
+| TC-005 | P0 | `cv-download.spec.ts` | CV download returns valid PDF |
+| TC-006 | P0 | `external-links.spec.ts` | External links have correct attributes |
+| TC-007 | P1 | `responsive-layout.spec.ts` | Responsive layout at 3 viewports |
+| TC-008 | P2 | `accessibility.spec.ts` | Accessibility baseline (critical/serious) |
+| TC-009 | P2 | `portfolio-card.spec.ts` | Portfolio card renders with links |
+
+See `docs/qa/TEST_CASES.md` for full test case details.
+
+## Setup & Usage
+
+### Prerequisites
+
+- Node.js 20+
+
+### Install
+
+```bash
+npm ci
+```
+
+### Install Playwright browsers (first time)
+
+```bash
+npx playwright install
+```
+
+### Run tests
+
+```bash
+# All tests, all viewports (headless)
+npm run test:e2e
+
+# With UI mode (headed, interactive)
+npm run test:e2e:ui
+
+# Show last HTML report
+npm run test:e2e:report
+
+# TypeScript typecheck
+npm run typecheck
+```
+
+### Override target URL
+
+By default tests target `https://dmitry-zorin-qa.vercel.app`. Override via `BASE_URL`:
+
+```bash
+BASE_URL=https://staging.example.com npm run test:e2e
+```
+
+## CI
+
+GitHub Actions (`.github/workflows/e2e.yml`) runs on:
+- **push** to `main`
+- **pull_request** to `main`
+- **weekly schedule** (Sundays 02:00 UTC)
+- **workflow_dispatch** (optional `base_url` input)
+
+Each run executes `npm run typecheck` then `npm run test:e2e`, and uploads `playwright-report/` and `test-results/` as artifacts.
+
+## Credits
+
+QA skills and patterns in `.cline/skills/` are published under the MIT license:
+
+- `playwright-automation` — POM patterns, accessible locators, test reliability
+- `accessibility-testing` — axe-core integration, WCAG scanning
+- `ci-cd-integration` — GitHub Actions workflow design
+- `test-planning`, `test-case-design`, `test-reliability`, `qa-report-humanizer`
+
+Repository: https://github.com/DmitryZorin/Personal-site_QA  |  SUT: https://dmitry-zorin-qa.vercel.app
+
+License: MIT
