@@ -5,7 +5,7 @@
 
 ## 1. Project Snapshot
 - **Owner:** Dmitry Zorin (Ramat Gan, Israel) — ISTQB® Certified QA Engineer
-- **Repository:** https://github.com/DmitryZorin/Personal-site_QA
+- **Repository:** https://github.com/DmitryZorin/Personal-site
 - **SUT:** Deployed portfolio website at `https://dmitry-zorin-qa.vercel.app` (Next.js 15.5, React 19, TypeScript 5.8 strict, Tailwind CSS v4, lucide-react)
 - **Node:** 20+ (developed on Node 24)
 - **Test URL:** `https://dmitry-zorin-qa.vercel.app` (overridable via `BASE_URL` env var)

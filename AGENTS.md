@@ -1,4 +1,4 @@
-# Agent Instructions — Personal-site_QA
+# Agent Instructions — Personal-site
 
 ## 1. Repository Role & Scope
 - This is a **standalone public E2E & Accessibility test repository** for the deployed portfolio website: `https://dmitry-zorin-qa.vercel.app`.

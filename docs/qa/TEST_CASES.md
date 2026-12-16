@@ -1,7 +1,7 @@
 # Test Cases: Portfolio Website E2E Automation
 
 **Project:** Dmitry Zorin — QA Engineer Portfolio  
-**Repository:** https://github.com/DmitryZorin/Portfolio  
+**Repository:** https://github.com/DmitryZorin/Personal-site  
 **Test Framework:** Playwright (TypeScript)  
 **Version:** 1.0  
 **Date:** 2026-12-16  

@@ -1,7 +1,7 @@
 # Test Plan: Portfolio Website E2E Automation
 
 **Project:** Dmitry Zorin — QA Engineer Portfolio  
-**Repository:** https://github.com/DmitryZorin/Personal-site_QA  
+**Repository:** https://github.com/DmitryZorin/Personal-site  
 **SUT:** https://dmitry-zorin-qa.vercel.app  
 **Test Framework:** Playwright (TypeScript)  
 **Version:** 1.0  
