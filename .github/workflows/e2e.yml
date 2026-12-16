@@ -58,9 +58,7 @@ jobs:
         run: npm ci
 
       - name: Install Playwright browsers
-        uses: microsoft/playwright/github-action@v1
-        with:
-          browsers: chromium
+        run: npx playwright install --with-deps chromium
 
       - name: Run Playwright tests
         env:
