@@ -31,9 +31,10 @@ test('TC-009: Portfolio card renders with links', async ({
   });
 
   await test.step('assert CTA link attributes', async () => {
-    const cta = home
-      .section('projects')
-      .getByRole('link', { name: /View E2E Test Suite/i });
+    const cta = home.section('projects').locator(
+      'a[href="https://github.com/DmitryZorin/Personal-site_QA"]',
+    );
+    await expect(cta).toHaveAccessibleName('View on GitHub');
     await expect(cta).toHaveAttribute(
       'href',
       'https://github.com/DmitryZorin/Personal-site_QA',

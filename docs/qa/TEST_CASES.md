@@ -174,7 +174,7 @@
 1. Scroll to #projects
 2. Assert card title: "Playwright E2E + CI/CD Automation Suite"
 3. Assert stack tags: Playwright, TypeScript, GitHub Actions, axe-core
-4. Assert CTA link: `href` = `https://github.com/DmitryZorin/Personal-site_QA`
+4. Assert CTA link text: "View on GitHub", `href` = `https://github.com/DmitryZorin/Personal-site_QA`
 5. Assert `target="_blank"`, `rel="noreferrer"`
 
 **Expected:**
