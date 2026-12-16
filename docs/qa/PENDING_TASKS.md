@@ -9,12 +9,12 @@ Stage key: `e2e` (test-automation work), `later` (no fixed stage yet).
 
 | # | Task | Stage | Why deferred | Completion criteria |
 |---|------|-------|--------------|---------------------|
-| QT-1 | Phase 3: companion API + Database Integrity testing repo (pytest/requests + SQL or Playwright + DB client) and Projects card link in site repo | e2e | Separate repo; sequenced after Phase 2 (site `PLAN.md` Phase 3). **Prerequisite:** add `api-testing` and `database-testing` skills from `qa-skills` into `.cline/skills/` before starting QT-1/P6. | Companion repo public with schema/architecture README; API→DB assertions pass in CI; portfolio card links to it |
+
+> **No open QA/test-automation tasks.** The companion site API + database feature (formerly QT-1) is tracked in the `Personal-site` repo roadmap (`docs/pending-tasks.md`, `PLAN.md`). QA tasks for that feature will be logged here once the site feature lands.
 
 ## Moved in from site repo (reference)
 
 - **P5 — Playwright E2E suite**: extracted to this repo and marked complete in site repo `docs/pending-tasks.md` **DONE 2026-12-16 (commit `d002bf7`)**. `@playwright/test`, `playwright.config.ts`, `tests/`, `docs/qa/`, `.cline/skills/`, `.agents/qa-project-context.md`, `.gitignore` copied here; removed from site repo; Playwright deps uninstalled there; `test:e2e*` scripts removed; Projects card href updated to public repo.
-- **P6 → QT-1**: see row above; removed from site repo tracker with cross-reference note.
 
 ## Rules
 
