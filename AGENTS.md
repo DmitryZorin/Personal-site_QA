@@ -13,3 +13,14 @@
 - **One session = one narrow step:** Keep tasks focused (e.g., config/CI update, adding 1–2 specs, or fixing a failing selector) so context stays lean and predictable.
 - **Fail-fast recovery via Git & fresh sessions:** If a session hangs, loops, or hits provider errors, do not force-recover a bloated chat history. Check `git status`, reset unwanted uncommitted changes cleanly if needed, and start a fresh session scoped strictly to that single step using repository files as the source of truth.
 - **Clean checkpoints:** Run `npm run typecheck` and `npm run test:e2e` before committing completed work.
+
+## 4. Agent Rules
+
+### 4.1 Repo Verification
+- Before any edit, confirm the current repository matches the task's assigned/target repo (Jira `repo:` field or task assignment). The target for this repository is `Personal-site_QA`. If the local repo does not match the assigned target, stop and report the mismatch — do not proceed with edits.
+
+### 4.2 Task Branches
+- Do task work on `test/`/`fix/`/`docs/` branches keyed to the task (e.g., `test/PROJ-123-description`) created from `main`. Never push task work directly to `main`; merge only after human review via PR/diff. Owner-directed sessions (such as this one) are the documented exception and may commit directly to `main`.
+
+### 4.3 Jira Key Linking
+- Keep Jira task keys (`PROJ-XX`) linked to test cases, plans, and specs when introduced (e.g., as a key column or in-line reference). Do not duplicate full documentation content unnecessarily.
