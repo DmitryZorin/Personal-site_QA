@@ -17,4 +17,11 @@ export class HomePage {
   section(id: string): Locator {
     return this.page.locator(`#${id}`);
   }
+
+  // Hero Stats cards: four bordered cards in the #top hero grid. The deployed
+  // DOM has no data-testid/ID on them, so they are located by their shared
+  // `clip-tag` class scoped to the hero section.
+  statsCards(): Locator {
+    return this.page.locator('section#top').locator('div.clip-tag');
+  }
 }

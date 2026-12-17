@@ -22,6 +22,7 @@
 | TC-007 | Responsive layout at 3 viewports | P1 | `responsive-layout.spec.ts` | Done |
 | TC-008 | Accessibility baseline (critical/serious) | P2 | `accessibility.spec.ts` | Done |
 | TC-009 | Portfolio card renders with links | P2 | `portfolio-card.spec.ts` | Done |
+| TC-010 | Hero Stats cards equal rendered height on mobile | P1 | `stats-heights.spec.ts` | Done |
 
 ---
 
@@ -185,6 +186,27 @@
 
 ---
 
+## TC-010: Hero Stats Cards Equal Rendered Height on Mobile
+
+**Priority:** P1  
+**Jira:** PS-6 (verifies PS-5 M5 fix from Personal-site PR #1)  
+**Component:** Hero section — Stats cards  
+**Spec File:** `stats-heights.spec.ts`
+
+**Steps:**
+1. Navigate to `/` on a mobile viewport (Playwright mobile projects: Pixel 5 393×851, iPhone 12 390×844).
+2. Locate the four Stats cards in the hero section (`section#top .grid > div.clip-tag`).
+3. Assert all 4 cards render and are visible.
+4. Read each card's `boundingBox()` height after fonts/layout settle (`document.fonts.ready`).
+5. Assert max height − min height ≤ 2px (subpixel tolerance only).
+
+**Expected:**
+- 4 Stats cards visible: "5+ Years in Software QA", "2 Software QA roles", "ISTQB® Certification", "20+ Years professional experience".
+- All cards have equal rendered heights on mobile (M5 fix regression check).
+- Uses `expectNoConsoleErrors()`, `expectNoNetworkErrors()` fixtures.
+- Height assertion is skipped on desktop viewports (mobile-only check).
+
+---
 ## Maintenance
 
 **When to Update:**
@@ -198,3 +220,4 @@
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|--------|
 | 1.0 | 2026-12-16 | Dmitry Zorin | Initial test cases (TC-001 to TC-009) |
+| 1.1 | 2026-12-17 | Dmitry Zorin | Added TC-010 (stats-heights.spec.ts) verifying equal Stats card heights on mobile (Jira PS-6 / PS-5 M5 fix verification) |

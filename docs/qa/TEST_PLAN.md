@@ -30,7 +30,7 @@ Validate the portfolio website's functional, responsive, and accessibility requi
 | Category | Coverage |
 |----------|----------|
 | **Functional** | Homepage load with zero errors; navigation anchor scrolling (desktop); mobile hamburger drawer; Expertise tab switching with ARIA state management; CV PDF download validation; external link attributes (GitHub, LinkedIn) |
-| **Responsive** | Layout correctness at 3 viewports: Chromium desktop (1280×720), Mobile Chrome Pixel 5 (393×851), Mobile Safari iPhone 12 (390×844); no horizontal overflow at narrow widths |
+| **Responsive** | Layout correctness at 3 viewports: Chromium desktop (1280×720), Mobile Chrome Pixel 5 (393×851), Mobile Safari iPhone 12 (390×844); no horizontal overflow at narrow widths; hero Stats cards render with equal heights at mobile widths |
 | **Console Health** | Zero `console.error` messages; zero uncaught page exceptions; zero failed network requests (4xx/5xx for same-origin resources) |
 | **Accessibility** | Axe-core scan for critical and serious WCAG violations; ARIA `role`/`aria-selected` validation on interactive tabs |
 | **Assets** | CV PDF file returns 200 OK with `content-type: application/pdf` and `content-disposition: attachment` |
@@ -57,6 +57,7 @@ Validate the portfolio website's functional, responsive, and accessibility requi
 | **P1** | Mobile drawer does not open/close cleanly | TC-003 | Mobile UX broken (significant traffic share) |
 | **P1** | Expertise tabs do not switch or ARIA state incorrect | TC-004 | Interactive demo broken; a11y regression |
 | **P1** | Responsive layout breaks at narrow viewports | TC-007 | Mobile users see horizontal overflow / broken layout |
+| **P1** | Hero Stats cards render at unequal heights on mobile viewports | TC-010 | Mobile users see uneven hero stats (M5 fix regression) |
 | **P2** | Accessibility violations (critical/serious) | TC-008 | WCAG compliance gap; impacts users with disabilities |
 | **P2** | Portfolio project card does not render | TC-009 | Meta-test: new card showcasing this test suite |
 
