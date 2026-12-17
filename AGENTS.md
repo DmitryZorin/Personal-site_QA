@@ -21,6 +21,7 @@
 
 ### 4.2 Task Branches
 - Do task work on `test/`/`fix/`/`docs/` branches keyed to the task (e.g., `test/PROJ-123-description`) created from `main`. Never push task work directly to `main`; merge only after human review via PR/diff. Owner-directed sessions (such as this one) are the documented exception and may commit directly to `main`.
+- After pushing the task branch, open a Pull Request against `main` using `gh pr create` with the Jira key in the title (e.g., `PS-2: ...`) and a concise summary of changes and verification. If `gh` is not installed, unauthenticated, or returns an error, stop and report clearly — do not fall back to pushing to `main`. Never merge the PR; leave review, approval/decline, and merge to the owner.
 
 ### 4.3 Jira Key Linking
 - Keep Jira task keys (`PROJ-XX`) linked to test cases, plans, and specs when introduced (e.g., as a key column or in-line reference). Do not duplicate full documentation content unnecessarily.
