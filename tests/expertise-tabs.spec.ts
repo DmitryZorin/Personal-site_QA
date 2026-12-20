@@ -19,6 +19,9 @@ test('TC-004: Expertise tabs switch with ARIA state', async ({
 
   await test.step('navigate to homepage and scroll to Expertise', async () => {
     await home.goto();
+    // 'load' ensures stylesheets and layout are settled before scrolling on
+    // mobile WebKit, where domcontentloaded can fire before the page is stable.
+    await page.waitForLoadState('load');
     await home.section('expertise').scrollIntoViewIfNeeded();
   });
 
@@ -38,6 +41,12 @@ test('TC-004: Expertise tabs switch with ARIA state', async ({
     await test.step(`click ${label} tab`, async () => {
       await expertisePage.tab(label).click();
     });
+    // Wait for the panel heading to update first; this confirms the tab
+    // switch completed and gives React time to settle the DOM before
+    // asserting ARIA state (mobile WebKit can lag on attribute updates).
+    await test.step(`assert panel heading for ${label}`, async () => {
+      await expect(expertisePage.panelHeading()).toHaveText(heading);
+    });
     await test.step(`assert ${label} aria-selected=true and others false`, async () => {
       await expect(expertisePage.tab(label)).toHaveAttribute(
         'aria-selected',
@@ -51,9 +60,6 @@ test('TC-004: Expertise tabs switch with ARIA state', async ({
           );
         }
       }
-    });
-    await test.step(`assert panel heading for ${label}`, async () => {
-      await expect(expertisePage.panelHeading()).toHaveText(heading);
     });
   }
 

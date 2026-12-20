@@ -9,6 +9,9 @@ test('TC-008: Accessibility baseline (critical/serious)', async ({
 
   await test.step('navigate to homepage and scroll to bottom', async () => {
     await home.goto();
+    // 'load' ensures stylesheets and layout are settled before scrolling on
+    // mobile WebKit, where domcontentloaded can fire before the page is stable.
+    await page.waitForLoadState('load');
     await home.section('contact').scrollIntoViewIfNeeded();
   });
 
