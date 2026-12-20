@@ -39,7 +39,14 @@ test('TC-004: Expertise tabs switch with ARIA state', async ({
 
   for (const { label, heading } of TABS) {
     await test.step(`click ${label} tab`, async () => {
-      await expertisePage.tab(label).click();
+      const tab = expertisePage.tab(label);
+      // Scroll into view and let the page settle before clicking. On mobile
+      // WebKit, a programmatic scroll can keep the element settling past
+      // Playwright's post-scroll stability re-check, causing .click() to
+      // hang until the 30s action timeout. Scrolling first makes the click's
+      // re-check pass immediately instead of retrying to timeout.
+      await tab.scrollIntoViewIfNeeded();
+      await tab.click();
     });
     // Wait for the panel heading to update first; this confirms the tab
     // switch completed and gives React time to settle the DOM before
