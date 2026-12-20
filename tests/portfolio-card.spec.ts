@@ -23,10 +23,13 @@ test('TC-009: Portfolio card renders with links', async ({
 
   await test.step('assert card stack tags', async () => {
     const projects = home.section('projects');
+    // 'GitHub Actions' and 'CI/CD' tags are shared across multiple project cards,
+    // so narrow to the first occurrence in document order, which belongs to the
+    // Playwright E2E card (it appears before the API card that also uses them).
     await expect(projects.getByText('TypeScript', { exact: true })).toBeVisible();
-    await expect(projects.getByText('GitHub Actions', { exact: true })).toBeVisible();
+    await expect(projects.getByText('GitHub Actions', { exact: true }).first()).toBeVisible();
     await expect(projects.getByText('axe-core', { exact: true })).toBeVisible();
-    await expect(projects.getByText('CI/CD', { exact: true })).toBeVisible();
+    await expect(projects.getByText('CI/CD', { exact: true }).first()).toBeVisible();
     await expect(projects.getByText('QA Documentation', { exact: true })).toBeVisible();
   });
 
