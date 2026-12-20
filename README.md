@@ -17,7 +17,7 @@ This repository contains Playwright-based end-to-end tests, Page Object Model (P
 | **Viewports** | 3 Playwright projects: Chromium desktop (1280×720), Mobile Chrome Pixel 5 (393×851), Mobile Safari iPhone 12 (390×844) |
 | **CI** | GitHub Actions — typecheck → E2E; `playwright-report/` uploaded every run, `test-results/` uploaded when failure artifacts are produced |
 
-## Test Coverage (TC-001 → TC-009)
+## Test Coverage (TC-001 → TC-010)
 
 | ID | Priority | Spec | Description |
 |----|----------|------|-------------|
@@ -30,6 +30,7 @@ This repository contains Playwright-based end-to-end tests, Page Object Model (P
 | TC-007 | P1 | `responsive-layout.spec.ts` | Responsive layout at 3 viewports |
 | TC-008 | P2 | `accessibility.spec.ts` | Accessibility baseline (critical/serious) |
 | TC-009 | P2 | `portfolio-card.spec.ts` | Portfolio card renders with links |
+| TC-010 | P2 | `stats-heights.spec.ts` | Hero Stats cards render with equal heights on mobile viewports |
 
 See `docs/qa/TEST_CASES.md` for full test case details.
 
@@ -85,6 +86,16 @@ GitHub Actions (`.github/workflows/e2e.yml`) runs on:
 
 Each run executes `npm run typecheck` then `npm run test:e2e`, uploads `playwright-report/` as an artifact, and uploads `test-results/` when failure artifacts are produced.
 
+## Test Environment Strategy
+
+CI and local test runs target the live production deployment (`https://dmitry-zorin-qa.vercel.app`) by default via `BASE_URL`, which is set in `.github/workflows/e2e.yml` and overridable through the `workflow_dispatch` `base_url` input. This ensures production parity on every run. To test against a preview or local build, override `BASE_URL`:
+
+```bash
+BASE_URL=https://preview-url.vercel.app npm run test:e2e
+```
+
+No `webServer`, `npm run dev`, or `npm run start` is used — this standalone QA repo runs tests directly against the deployed URL.
+
 ## Credits
 
 QA skills and patterns in `.cline/skills/` are published under the MIT license:
@@ -95,5 +106,12 @@ QA skills and patterns in `.cline/skills/` are published under the MIT license:
 - `test-planning`, `test-case-design`, `test-reliability`, `qa-report-humanizer`
 
 Repository: https://github.com/DmitryZorin/Personal-site_QA  |  SUT: https://dmitry-zorin-qa.vercel.app
+
+## Related Repositories / Ecosystem
+
+This repository is part of a public portfolio testing ecosystem:
+
+- **Live portfolio site (SUT):** https://dmitry-zorin-qa.vercel.app
+- **API + Database Integrity suite:** https://github.com/DmitryZorin/Personal-site_api-db-integrity
 
 License: MIT
