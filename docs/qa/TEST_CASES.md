@@ -201,7 +201,7 @@
 
 **Steps:**
 1. Navigate to `/` on a mobile viewport (Playwright mobile projects: Pixel 5 393×851, iPhone 12 390×844).
-2. Locate the four Stats cards in the hero section (`section#top .grid > div.clip-tag`).
+2. Locate the four Stats cards in the hero section by `data-testid="hero-stat-card"`.
 3. Assert all 4 cards render and are visible.
 4. Read each card's `boundingBox()` height after fonts/layout settle (`document.fonts.ready`).
 5. Assert max height − min height ≤ 2px (subpixel tolerance only).
@@ -262,3 +262,4 @@
 | 1.0 | 2026-12-16 | Dmitry Zorin | Initial test cases (TC-001 to TC-009) |
 | 1.1 | 2026-12-17 | Dmitry Zorin | Added TC-010 (stats-heights.spec.ts) verifying equal Stats card heights on mobile (Jira PS-6 / PS-5 M5 fix verification) |
 | 1.2 | 2026-12-21 | Dmitry Zorin | PS-18: Added TC-011 (skip-link smoke check) and TC-012 (OG metadata smoke check); expanded TC-008 to multi-state axe scans; updated TC-005 expected headers/download completion |
+| 1.3 | 2026-12-21 | Dmitry Zorin | PS-19 Phase B: Replaced fragile `div.clip-tag` locator in TC-010 with stable `data-testid="hero-stat-card"` via `HomePage.statsCards()` POM update; no spec logic changes |

@@ -18,10 +18,10 @@ export class HomePage {
     return this.page.locator(`#${id}`);
   }
 
-  // Hero Stats cards: four bordered cards in the #top hero grid. The deployed
-  // DOM has no data-testid/ID on them, so they are located by their shared
-  // `clip-tag` class scoped to the hero section.
+  // Hero Stats cards: four bordered cards in the #top hero grid. Each card
+  // carries `data-testid="hero-stat-card"` (added in PS-19 Phase A) for stable
+  // locator targeting independent of presentational CSS classes.
   statsCards(): Locator {
-    return this.page.locator('section#top').locator('div.clip-tag');
+    return this.page.getByTestId('hero-stat-card');
   }
 }
