@@ -23,6 +23,19 @@ test('TC-005: CV download returns valid PDF', async ({
   });
 
   await test.step('click CV and assert PDF download', async () => {
+    // Verify response headers via a direct request to the CV URL
+    const headersResponse = await page.request.fetch(
+      '/CV_Dmitry_Zorin_QA_Engineer.pdf',
+    );
+    expect(headersResponse.status()).toBe(200);
+    expect(headersResponse.headers()['content-type']).toContain(
+      'application/pdf',
+    );
+    expect(headersResponse.headers()['content-disposition']).toContain(
+      'inline',
+    );
+
+    // Trigger and verify download
     const downloadPromise = page.waitForEvent('download');
     await nav.cvButton.click();
     const download = await downloadPromise;
@@ -30,6 +43,10 @@ test('TC-005: CV download returns valid PDF', async ({
       'CV_Dmitry_Zorin_QA_Engineer.pdf',
     );
     await expect(download.url()).toContain('CV_Dmitry_Zorin_QA_Engineer.pdf');
+
+    // Assert download completion and file integrity
+    expect(await download.failure()).toBeNull();
+    expect(await download.path()).not.toBeNull();
   });
 
   await test.step('assert console and network health', async () => {

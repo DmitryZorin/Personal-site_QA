@@ -33,8 +33,8 @@ Validate the portfolio website's functional, responsive, and accessibility requi
 | **Responsive** | Layout correctness at 3 viewports: Chromium desktop (1280×720), Mobile Chrome Pixel 5 (393×851), Mobile Safari iPhone 12 (390×844); no horizontal overflow at narrow widths; hero Stats cards render with equal heights at mobile widths |
 | **Console Health** | Zero `console.error` messages; zero uncaught page exceptions; zero failed network requests (4xx/5xx for same-origin resources) |
 | **Accessibility** | Axe-core scan for critical and serious WCAG violations; ARIA `role`/`aria-selected` validation on interactive tabs |
-| **Assets** | CV PDF file returns 200 OK with `content-type: application/pdf` and `content-disposition: attachment` |
-| **SEO/Metadata** | Skip-link present and functional; `og:url`, `og:image` metadata set (smoke check only) |
+| **Assets** | CV PDF file returns 200 OK with `content-type: application/pdf` and `content-disposition: inline` (live site behavior) |
+| **SEO/Metadata** | Skip-link present and functional (TC-011); `og:url`, `og:image` metadata present (TC-012) |
 
 ### 2.2 Out of Scope
 
@@ -60,6 +60,8 @@ Validate the portfolio website's functional, responsive, and accessibility requi
 | **P1** | Hero Stats cards render at unequal heights on mobile viewports | TC-010 | Mobile users see uneven hero stats (M5 fix regression) |
 | **P2** | Accessibility violations (critical/serious) | TC-008 | WCAG compliance gap; impacts users with disabilities |
 | **P2** | Portfolio project cards do not render (both remaining cards) | TC-009 | Meta-test: Projects section shows two cards after PS-15 removal |
+| **P2** | Skip-link missing or non-functional | TC-011 | Keyboard users cannot bypass nav; WCAG 2.4.1 gap |
+| **P2** | Open Graph metadata missing or empty | TC-012 | Link previews broken when sharing portfolio |
 
 **Failure Tolerance:**
 - P0 failures block CI/CD pipeline merge
@@ -125,6 +127,8 @@ Validate the portfolio website's functional, responsive, and accessibility requi
 - Encapsulates locators (accessible queries: `getByRole`, `getByLabel`, `getByText`)
 - Reusable actions across multiple specs
 - Single source of truth for selectors — minimizes maintenance on UI changes
+
+**Locator resilience:** Prefer role-based locators (`getByRole`) over structural count assertions (e.g. `page.locator('header nav').toHaveCount(2)`). Count-based assertions break when the DOM gains/loses a nav element without a functional change. Use visibility/hidden assertions on role-scoped links instead.
 
 ---
 

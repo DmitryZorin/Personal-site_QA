@@ -9,6 +9,7 @@ Stage key: `e2e` (test-automation work), `later` (no fixed stage yet).
 
 | # | Task | Stage | Why deferred | Completion criteria |
 |---|------|-------|--------------|---------------------|
+| 1 | PS-18: E2E/A11y suite hardening (TC-005 headers/download, TC-008 multi-state axe, TC-011 skip-link, TC-012 OG metadata, nav locator resilience) | e2e | New work agreed in PS-18 planning | All spec/doc changes implemented; `tsc --noEmit` passes; full Playwright suite passes across 3 viewports; privacy grep clean |
 
 > **No open QA/test-automation tasks.** The companion site API + database feature (formerly QT-1) is tracked in the `Personal-site` repo roadmap (`docs/pending-tasks.md`, `PLAN.md`). QA tasks for that feature will be logged here once the site feature lands.
 
