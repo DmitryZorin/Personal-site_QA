@@ -1,7 +1,7 @@
 # Test Cases: Portfolio Website E2E Automation
 
 **Project:** Dmitry Zorin — QA Engineer Portfolio  
-**Repository:** https://github.com/DmitryZorin/Personal-site  
+**Repository:** https://github.com/DmitryZorin/Personal-site_QA  
 **Test Framework:** Playwright (TypeScript)  
 **Version:** 1.0  
 **Date:** 2026-12-16  
@@ -21,7 +21,7 @@
 | TC-006 | External links have correct attributes | P0 | `external-links.spec.ts` | Done |
 | TC-007 | Responsive layout at 3 viewports | P1 | `responsive-layout.spec.ts` | Done |
 | TC-008 | Accessibility baseline (critical/serious) | P2 | `accessibility.spec.ts` | Done |
-| TC-009 | Portfolio card renders with links | P2 | `portfolio-card.spec.ts` | Done |
+| TC-009 | Portfolio project cards render with links | P2 | `portfolio-card.spec.ts` | Done |
 | TC-010 | Hero Stats cards equal rendered height on mobile | P1 | `stats-heights.spec.ts` | Done |
 
 ---
@@ -166,22 +166,23 @@
 
 ---
 
-## TC-009: Portfolio Card Renders
+## TC-009: Portfolio Project Cards Render with Links
 
 **Priority:** P2  
-**Component:** Projects section (Playwright E2E card)
+**Component:** Projects section (both project cards)
 
 **Steps:**
 1. Scroll to #projects
-2. Assert card title: "Playwright E2E + CI/CD Automation Suite"
-3. Assert stack tags: Playwright, TypeScript, GitHub Actions, axe-core
-4. Assert CTA link text: "View on GitHub", `href` = `https://github.com/DmitryZorin/Personal-site_QA`
-5. Assert `target="_blank"`, `rel="noreferrer"`
+2. Assert both project cards render:
+   - Card 1 title: "Playwright E2E + CI/CD Automation Suite", CTA `href` = `https://github.com/DmitryZorin/Personal-site_QA`
+   - Card 2 title: "API + Database Integrity Testing", CTA `href` = `https://github.com/DmitryZorin/Personal-site_api-db-integrity`
+3. Assert each CTA link has `target="_blank"` and `rel="noreferrer"`
+4. Assert "Insight Widget — E2E Sample" is NOT present in the Projects section
 
 **Expected:**
-- Card visible with correct content
-- CTA points to the Personal-site_QA repo
-- Optional second link to `/docs/qa` if implemented
+- Both cards visible with correct titles and stack tags
+- Each CTA opens in a new tab with `rel="noreferrer"`
+- "Insight Widget — E2E Sample" card is absent (removed per PS-15)
 - Uses accessible queries: `getByRole`, `getByText`
 
 ---
