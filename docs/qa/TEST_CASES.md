@@ -3,8 +3,8 @@
 **Project:** Dmitry Zorin — QA Engineer Portfolio  
 **Repository:** https://github.com/DmitryZorin/Personal-site_QA  
 **Test Framework:** Playwright (TypeScript)  
-**Version:** 1.0  
-**Date:** 2026-12-16  
+**Version:** 1.3  
+**Date:** 2026-12-21  
 **Author:** Dmitry Zorin  
 
 ---
