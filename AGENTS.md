@@ -12,7 +12,7 @@
 ## 3. Session & Workflow Hygiene
 - **One session = one narrow step:** Keep tasks focused (e.g., config/CI update, adding 1–2 specs, or fixing a failing selector) so context stays lean and predictable.
 - **Fail-fast recovery via Git & fresh sessions:** If a session hangs, loops, or hits provider errors, do not force-recover a bloated chat history. Check `git status`, reset unwanted uncommitted changes cleanly if needed, and start a fresh session scoped strictly to that single step using repository files as the source of truth.
-- **Clean checkpoints:** Run `npm run typecheck` and `npm run test:e2e` before committing completed work.
+- **Clean checkpoints:** Run `npm run typecheck` and `npm run test:e2e` before committing completed work. For new or substantially rewritten tests, also complete the Negative Assertion Verification gate (3× anti-flake stability pass → temporary assertion sabotage → confirm failure → revert → final run → `git diff` with zero residual mutations) before opening the PR — see `.cline/skills/test-reliability/SKILL.md`, "New Test Creation Workflow".
 
 ## 4. Agent Rules
 

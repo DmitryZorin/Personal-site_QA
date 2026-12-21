@@ -340,6 +340,33 @@ In CI, run `--project=stable` as a blocking step and `--project=quarantine` with
 - **Weekly review.** Check the quarantine list every sprint. Aging quarantines get escalated.
 - **Track quarantine size.** More than 5% of tests in quarantine signals a systemic problem requiring process change, not just test fixes.
 
+## New Test Creation Workflow — Negative Assertion Verification
+
+Mandatory gate when creating or substantially rewriting any test (new spec, new test case, or rewritten primary assertion). Applies during test authorship only — NOT during routine regression runs, which keep the existing retry/quarantine configuration unchanged.
+
+### Step 1 — 3× anti-flake stability pass
+
+Run the new or rewritten test 3 consecutive times; every run must pass.
+- Playwright: `npx playwright test <spec> -g "<test name>" --repeat-each=3`
+- If any of the 3 runs fails, diagnose and fix first; do not proceed to Step 2.
+
+### Step 2 — Negative Assertion Verification (assertion sabotage check)
+
+Temporarily invert or corrupt the test's primary assertion / expected contract, run the mutated test, and confirm it FAILS with a clear diagnostic that names the assertion or contract. If the mutated test still passes, the test is vacuous — it does not actually guard the contract. Fix the test, then repeat from Step 1.
+
+Mutation examples:
+- **Playwright functional:** change the expected text/value, status code, or attribute (e.g. `toHaveText('Dashboard')` → `toHaveText('Not Dashboard')`), or point the locator at a different/absent element (e.g. `getByRole('button', { name: 'Submit' })` → `getByRole('button', { name: 'Cancel' })`).
+- **axe-core accessibility:** narrow or alter the target selector or rule tag so the scan targets an element/rule that should produce a violation (e.g. scope the analyzer to an unlabelled control, or flip `expect(results.violations).toEqual([])` to assert a specific rule id is present). The mutated run must fail and name the rule.
+
+Run the mutated test once. It must fail with a diagnostic naming the contract under test.
+
+### Step 3 — Revert, final verification, zero-residual check
+
+1. Revert the temporary mutation exactly, restoring the original assertion.
+2. Run the unmutated test once more — it must pass.
+3. Run `git diff` and confirm the working tree has no other stray changes, commented-out sabotage lines, or leftover temp files — zero residual mutations relative to the intended final state.
+4. Only then open the PR.
+
 ## Anti-Patterns
 
 ### 1. Silent Selector Replacement

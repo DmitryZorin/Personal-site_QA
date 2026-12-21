@@ -278,7 +278,7 @@ Prove the suite actually exercises the page — an a11y test that passes vacuous
    ```bash
    npx playwright test e2e/tests/a11y/pages.spec.ts
    ```
-   If a page with a planted defect still passes, AxeBuilder is scanning the wrong DOM (redirect, blank page, or wrong selector) — fix that before trusting any green run.
+   If a page with a planted defect still passes, AxeBuilder is scanning the wrong DOM (redirect, blank page, or wrong selector) — fix that before trusting any green run. This axe sabotage check is the accessibility instance of the Negative Assertion Verification gate required for every new or rewritten test — see `.cline/skills/test-reliability/SKILL.md`, "New Test Creation Workflow" (sabotage the target selector/rule tag, confirm the scan fails and names the rule, revert, re-run).
 2. **Confirm the keyboard specs reach the app, not a 404.** Run `npx playwright test e2e/tests/a11y/keyboard.spec.ts` and open the trace for the skip-link test — the first Tab should land on the skip link, not nowhere. A test that "passes" because the page never loaded is a false green.
 3. **Confirm the CI gate blocks.** Introduce one serious violation on a branch and push — the `a11y` job must exit non-zero and fail the PR check. Revert after.
 4. **Spot-check an ARIA snapshot.** Run `toMatchAriaSnapshot` once with `--update-snapshots`, then again without — the second run must pass. If it flakes, the snapshot scope includes async/reordering content; narrow it to a stable container.
