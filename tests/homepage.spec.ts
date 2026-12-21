@@ -20,6 +20,24 @@ test('TC-001: Homepage loads without errors', async ({
     await expect(home.section('contact')).toBeVisible();
   });
 
+  await test.step('assert skip-link is attached, focusable, and visible', async () => {
+    const skipLink = page.getByRole('link', { name: /skip to/i });
+    await expect(skipLink).toBeAttached();
+    await skipLink.focus();
+    await expect(skipLink).toBeFocused();
+    await expect(skipLink).toBeVisible();
+  });
+
+  await test.step('assert Open Graph metadata present', async () => {
+    const ogUrl = page.locator('meta[property="og:url"]');
+    const ogImage = page.locator('meta[property="og:image"]');
+    await expect(ogUrl).toHaveAttribute(
+      'content',
+      /https:\/\/dmitry-zorin-qa\.vercel\.app/,
+    );
+    await expect(ogImage).toHaveAttribute('content', /.+/);
+  });
+
   await test.step('assert console and network health', async () => {
     expectNoConsoleErrors();
     expectNoNetworkErrors();

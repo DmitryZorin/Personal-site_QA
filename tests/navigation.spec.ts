@@ -64,13 +64,12 @@ test('TC-003: Mobile hamburger drawer opens/closes', async ({
   });
 
   await test.step('assert drawer renders and link visible', async () => {
-    await expect(page.locator('header nav')).toHaveCount(2);
     await expect(nav.drawerLink('About')).toBeVisible();
   });
 
   await test.step('click drawer link closes drawer and scrolls to section', async () => {
     await nav.drawerLink('About').click();
-    await expect(page.locator('header nav')).toHaveCount(1);
+    await expect(nav.drawerLink('About')).toBeHidden();
     await expectSectionInViewport(home.section('about'));
   });
 

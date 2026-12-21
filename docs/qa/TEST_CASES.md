@@ -23,6 +23,8 @@
 | TC-008 | Accessibility baseline (critical/serious) | P2 | `accessibility.spec.ts` | Done |
 | TC-009 | Portfolio project cards render with links | P2 | `portfolio-card.spec.ts` | Done |
 | TC-010 | Hero Stats cards equal rendered height on mobile | P1 | `stats-heights.spec.ts` | Done |
+| TC-011 | Skip-link functional smoke check | P2 | `homepage.spec.ts` | Done |
+| TC-012 | Open Graph metadata (`og:url`, `og:image`) | P2 | `homepage.spec.ts` | Done |
 
 ---
 
@@ -108,8 +110,9 @@
 
 **Expected:**
 - CV link: `/CV_Dmitry_Zorin_QA_Engineer.pdf`
-- Response headers correct
-- Uses `NavPage.getCVButton()`, `page.waitForEvent('response')`
+- Response headers: `content-type` contains `application/pdf`; `content-disposition` contains `inline` (live site behavior)  
+- Download completes: `download.failure() === null` and `download.path()` is non-null  
+- Uses `page.waitForEvent('download')` and `page.waitForResponse()`  
 
 ---
 
@@ -154,14 +157,16 @@
 **Component:** Homepage
 
 **Steps:**
-1. Navigate to `/`, scroll to bottom
-2. Run `await axe(page)`
-3. Assert zero `critical`/`serious` violations
-4. Log `moderate`/`minor` as warnings (non-blocking)
+1. Navigate to `/` and run axe baseline on full page
+2. Desktop viewport: scan `header nav` region
+3. Switch an Expertise tab, then scan `#expertise` region
+4. Mobile viewport: open hamburger drawer, scan drawer/nav region
+5. Scroll to Projects section, scan `#projects` region
+6. Scroll to Footer, scan `footer` region
 
 **Expected:**
-- Zero WCAG critical/serious violations
-- Moderate/minor logged only
+- Zero WCAG critical/serious violations on homepage baseline AND each interactive/section state
+- Moderate/minor logged as warnings (non-blocking)
 - Uses `axe` fixture from `test-base.ts`
 
 ---
@@ -208,6 +213,40 @@
 - Height assertion is skipped on desktop viewports (mobile-only check).
 
 ---
+---
+
+## TC-011: Skip-link Functional Smoke Check
+
+**Priority:** P2  
+**Component:** Homepage — skip-link  
+
+**Steps:**  
+1. Navigate to `/`  
+2. Locate skip-link by accessible role/name (e.g. "Skip to content")  
+3. Assert skip-link is attached, focusable, and visible  
+
+**Expected:**  
+- Skip-link present in DOM with `role="link"`  
+- Skip-link can receive keyboard focus (`toBeFocused()`)  
+- Skip-link is visible after focus (`toBeVisible()`)  
+
+---
+
+## TC-012: Open Graph Metadata Smoke Check
+
+**Priority:** P2  
+**Component:** Homepage — `<head>` metadata  
+
+**Steps:**  
+1. Navigate to `/`  
+2. Locate `meta[property="og:url"]` and `meta[property="og:image"]`  
+
+**Expected:**  
+- `og:url` content matches the deployed BASE_URL  
+- `og:image` content is non-empty  
+
+---
+
 ## Maintenance
 
 **When to Update:**
@@ -222,3 +261,4 @@
 |---------|------|--------|---------|--------|
 | 1.0 | 2026-12-16 | Dmitry Zorin | Initial test cases (TC-001 to TC-009) |
 | 1.1 | 2026-12-17 | Dmitry Zorin | Added TC-010 (stats-heights.spec.ts) verifying equal Stats card heights on mobile (Jira PS-6 / PS-5 M5 fix verification) |
+| 1.2 | 2026-12-21 | Dmitry Zorin | PS-18: Added TC-011 (skip-link smoke check) and TC-012 (OG metadata smoke check); expanded TC-008 to multi-state axe scans; updated TC-005 expected headers/download completion |
