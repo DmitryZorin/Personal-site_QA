@@ -4,8 +4,8 @@
 **Repository:** https://github.com/DmitryZorin/Personal-site_QA  
 **SUT:** https://dmitry-zorin-qa.vercel.app  
 **Test Framework:** Playwright (TypeScript)  
-**Version:** 1.0  
-**Date:** 2026-12-16  
+**Version:** 1.1  
+**Date:** 2026-12-21  
 **Author:** Dmitry Zorin  
 
 ---
@@ -59,7 +59,7 @@ Validate the portfolio website's functional, responsive, and accessibility requi
 | **P1** | Responsive layout breaks at narrow viewports | TC-007 | Mobile users see horizontal overflow / broken layout |
 | **P1** | Hero Stats cards render at unequal heights on mobile viewports | TC-010 | Mobile users see uneven hero stats (M5 fix regression) |
 | **P2** | Accessibility violations (critical/serious) | TC-008 | WCAG compliance gap; impacts users with disabilities |
-| **P2** | Portfolio project card does not render | TC-009 | Meta-test: new card showcasing this test suite |
+| **P2** | Portfolio project cards do not render (both remaining cards) | TC-009 | Meta-test: Projects section shows two cards after PS-15 removal |
 
 **Failure Tolerance:**
 - P0 failures block CI/CD pipeline merge

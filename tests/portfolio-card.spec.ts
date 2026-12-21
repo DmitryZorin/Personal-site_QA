@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures/test-base';
 import { HomePage } from './fixtures/page-objects/HomePage';
 
-test('TC-009: Portfolio card renders with links', async ({
+test('TC-009: Portfolio project cards render with links', async ({
   page,
   expectNoConsoleErrors,
   expectNoNetworkErrors,
@@ -13,27 +13,38 @@ test('TC-009: Portfolio card renders with links', async ({
     await home.section('projects').scrollIntoViewIfNeeded();
   });
 
-  await test.step('assert Playwright E2E card title', async () => {
+  await test.step('assert both project cards render', async () => {
+    const projects = home.section('projects');
+
+    // Card 1: Playwright E2E + CI/CD Automation Suite
     await expect(
-      page.getByRole('heading', {
+      projects.getByRole('heading', {
         name: 'Playwright E2E + CI/CD Automation Suite',
       })
     ).toBeVisible();
+    await expect(
+      projects.getByText('E2E Automation · GitHub Actions', { exact: true })
+    ).toBeVisible();
+
+    // Card 2: API + Database Integrity Testing
+    await expect(
+      projects.getByRole('heading', {
+        name: 'API + Database Integrity Testing',
+      })
+    ).toBeVisible();
+    await expect(
+      projects.getByText('API · Database Integrity', { exact: true })
+    ).toBeVisible();
   });
 
-  await test.step('assert card stack tags', async () => {
-    const projects = home.section('projects');
-    // 'GitHub Actions' and 'CI/CD' tags are shared across multiple project cards,
-    // so narrow to the first occurrence in document order, which belongs to the
-    // Playwright E2E card (it appears before the API card that also uses them).
-    await expect(projects.getByText('TypeScript', { exact: true })).toBeVisible();
-    await expect(projects.getByText('GitHub Actions', { exact: true }).first()).toBeVisible();
-    await expect(projects.getByText('axe-core', { exact: true })).toBeVisible();
-    await expect(projects.getByText('CI/CD', { exact: true }).first()).toBeVisible();
-    await expect(projects.getByText('QA Documentation', { exact: true })).toBeVisible();
+  await test.step('assert Insight Widget card is absent (removed per PS-15)', async () => {
+    const insightWidget = page.getByRole('heading', {
+      name: 'Insight Widget — E2E Sample',
+    });
+    await expect(insightWidget).not.toBeVisible();
   });
 
-  await test.step('assert CTA link attributes', async () => {
+  await test.step('assert Playwright E2E card CTA link attributes', async () => {
     const cta = home.section('projects').locator(
       'a[href="https://github.com/DmitryZorin/Personal-site_QA"]',
     );
@@ -41,6 +52,19 @@ test('TC-009: Portfolio card renders with links', async ({
     await expect(cta).toHaveAttribute(
       'href',
       'https://github.com/DmitryZorin/Personal-site_QA',
+    );
+    await expect(cta).toHaveAttribute('target', '_blank');
+    await expect(cta).toHaveAttribute('rel', 'noreferrer');
+  });
+
+  await test.step('assert API + Database Integrity card CTA link attributes', async () => {
+    const cta = home.section('projects').locator(
+      'a[href="https://github.com/DmitryZorin/Personal-site_api-db-integrity"]',
+    );
+    await expect(cta).toHaveAccessibleName('View on GitHub');
+    await expect(cta).toHaveAttribute(
+      'href',
+      'https://github.com/DmitryZorin/Personal-site_api-db-integrity',
     );
     await expect(cta).toHaveAttribute('target', '_blank');
     await expect(cta).toHaveAttribute('rel', 'noreferrer');

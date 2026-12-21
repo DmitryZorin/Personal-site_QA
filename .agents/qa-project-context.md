@@ -23,7 +23,7 @@ All elements below are on the deployed site at `https://dmitry-zorin-qa.vercel.a
 | Expertise tabs | `role="tablist"`/`role="tab"`/`aria-selected`; tabs: Strategy & Design, E2E & Regression, API & Data, Automation |
 | External links | Nav + Footer — GitHub (`github.com/DmitryZorin`), LinkedIn — `target="_blank"`, `rel="noreferrer"`, `aria-label` |
 | Footer quick links | Internal anchor links `#about`…`#projects` |
-| Projects cards | "Playwright E2E + CI/CD Automation Suite" card with CTA link to test suite |
+| Projects cards | Two cards: "Playwright E2E + CI/CD Automation Suite" (CTA to test suite) and "API + Database Integrity Testing" |
 | Reveal animations | IntersectionObserver adds `.is-visible`; `prefers-reduced-motion` enforced in test fixtures |
 | Skip link | `#main`, focus-visible |
 | CV PDF asset | Served at `/CV_Dmitry_Zorin_QA_Engineer.pdf` |

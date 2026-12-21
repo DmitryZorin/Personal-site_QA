@@ -29,7 +29,7 @@ This repository contains Playwright-based end-to-end tests, Page Object Model (P
 | TC-006 | P0 | `external-links.spec.ts` | External links have correct attributes |
 | TC-007 | P1 | `responsive-layout.spec.ts` | Responsive layout at 3 viewports |
 | TC-008 | P2 | `accessibility.spec.ts` | Accessibility baseline (critical/serious) |
-| TC-009 | P2 | `portfolio-card.spec.ts` | Portfolio card renders with links |
+| TC-009 | P2 | `portfolio-card.spec.ts` | Portfolio project cards render with links (both remaining cards) |
 | TC-010 | P2 | `stats-heights.spec.ts` | Hero Stats cards render with equal heights on mobile viewports |
 
 See `docs/qa/TEST_CASES.md` for full test case details.
