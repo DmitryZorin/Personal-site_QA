@@ -161,6 +161,15 @@ Retry = 2 in CI; artifacts uploaded on failure (30-day retention).
 **Philosophy:** Test passing on retry = failing until root cause diagnosed  
 **No arbitrary sleeps** — use web-first assertions (`toBeVisible()`, `toHaveAttribute()`)
 
+### New test authoring gate (creation/rewrite only)
+
+When a test is created or substantially rewritten:
+1. Run it 3 consecutive times (`npx playwright test <spec> -g "<test>" --repeat-each=3`); all 3 must pass (anti-flake stability pass).
+2. Temporarily invert/corrupt its primary assertion (wrong expected text/value, wrong locator; for axe-core scans narrow the target selector or rule tag so a violation should surface) and confirm the mutated test FAILS with a clear diagnostic. If it passes, the test is vacuous — fix it and repeat from step 1.
+3. Revert the mutation, run the unmutated test once more to confirm it passes, and verify `git diff` shows zero residual mutations before opening a PR.
+
+This gate applies to test authorship only; routine regression runs keep the existing retry/quarantine configuration and are not affected.
+
 **Animation handling:**
 - `prefers-reduced-motion` enforced in test fixtures so reveal animations resolve immediately
 

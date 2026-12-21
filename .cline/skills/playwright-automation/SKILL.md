@@ -454,6 +454,7 @@ Enforce the "never do X" rules in CI with `eslint-plugin-playwright` — rules `
 - `grep -rn 'waitForTimeout' e2e/` returns nothing, and `eslint-plugin-playwright`'s `no-wait-for-timeout` is enabled.
 - Every locator uses `getByRole` / `getByLabel` / `getByTestId` — `grep -rn 'page.locator(\|xpath=\|css=' e2e/` returns nothing (or only justified, commented exceptions).
 - CI runs the suite on PR; at `growing`+ maturity it shards across matrix jobs with the `blob` reporter and a `merge-reports` step, uploading the HTML report as an artifact on failure.
+- New or substantially rewritten tests cleared the Negative Assertion Verification gate (3× anti-flake stability pass + assertion sabotage check → revert → zero-residual `git diff`) per `.cline/skills/test-reliability/SKILL.md` before the PR is opened.
 
 ## Related Skills
 
