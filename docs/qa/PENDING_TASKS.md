@@ -9,7 +9,6 @@ Stage key: `e2e` (test-automation work), `later` (no fixed stage yet).
 
 | # | Task | Stage | Why deferred | Completion criteria |
 |---|------|-------|--------------|---------------------|
-| 1 | PS-18: E2E/A11y suite hardening (TC-005 headers/download, TC-008 multi-state axe, TC-011 skip-link, TC-012 OG metadata, nav locator resilience) | e2e | New work agreed in PS-18 planning | All spec/doc changes implemented; `tsc --noEmit` passes; full Playwright suite passes across 3 viewports; privacy grep clean |
 
 > **No open QA/test-automation tasks.** The companion site API + database feature (formerly QT-1) is tracked in the `Personal-site` repo roadmap (`docs/pending-tasks.md`, `PLAN.md`). QA tasks for that feature will be logged here once the site feature lands.
 
@@ -18,6 +17,8 @@ Stage key: `e2e` (test-automation work), `later` (no fixed stage yet).
 | # | Task | Stage | Status |
 |---|------|-------|--------|
 | PS-16 | Update QA docs and E2E tests for updated Projects section (PS-15 card removal) | e2e | DONE 2026-12-21 (commit `e43d5e1`) — TC-009 extended to verify both remaining cards (Playwright E2E + CI/CD Automation Suite, API + Database Integrity) render with valid links; assert Insight Widget absent; TEST_CASES.md v1.1, TEST_PLAN.md v1.1, qa-project-context.md and README.md updated; full Playwright suite passes (26 passed, 4 skipped, 0 failed) across 3 viewports; TC-008 axe accessibility passes; privacy grep confirms zero private URLs/personal data |
+| PS-18 | E2E/A11y suite hardening (TC-005 headers/download, TC-008 multi-state axe, TC-011 skip-link, TC-012 OG metadata, nav locator resilience) | e2e | DONE 2026-12-21 — CV download response headers + download completion; multi-state axe scans (homepage, nav, tabs, drawer, projects, footer); skip-link and OG metadata smoke checks; nav locator resilience; TEST_CASES.md/TEST_PLAN.md/PENDING_TASKS.md updated; full Playwright suite passes across 3 viewports; privacy grep clean |
+| PS-19 | Replace fragile `div.clip-tag` locator with stable `getByTestId('hero-stat-card')` in TC-010 (`stats-heights.spec.ts` / `HomePage.ts`) | e2e | DONE 2026-12-21 — `HomePage.statsCards()` updated to `getByTestId('hero-stat-card')`; no spec logic changes; `npx tsc --noEmit` clean; TC-010 passes across all 3 viewports; full Playwright suite passes (38 passed, 7 skipped, 0 failed); privacy grep clean |
 
 ## Moved in from site repo (reference)
 
