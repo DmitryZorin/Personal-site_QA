@@ -1,7 +1,7 @@
 # QA Automation — Pending Tasks Tracker
 
 Repository: https://github.com/DmitryZorin/Personal-site_QA
-Companion site repo: https://github.com/DmitryZorin/Personal-site (site repo keeps only product/website tasks in `docs/pending-tasks.md`; QA/test-automation tasks live here.)
+Companion site repo: (site repo keeps only product/website tasks in `docs/pending-tasks.md`; QA/test-automation tasks live here.)
 
 Concise tracker for deferred QA/test-automation work agreed during sessions. Keep entries current: move completed items out (or mark done with date/commit), and record newly agreed deferrals here instead of relying on chat memory.
 
@@ -11,6 +11,12 @@ Stage key: `e2e` (test-automation work), `later` (no fixed stage yet).
 |---|------|-------|--------------|---------------------|
 
 > **No open QA/test-automation tasks.** The companion site API + database feature (formerly QT-1) is tracked in the `Personal-site` repo roadmap (`docs/pending-tasks.md`, `PLAN.md`). QA tasks for that feature will be logged here once the site feature lands.
+
+## Completed
+
+| # | Task | Stage | Status |
+|---|------|-------|--------|
+| PS-16 | Update QA docs and E2E tests for updated Projects section (PS-15 card removal) | e2e | DONE 2026-12-21 (commit `e43d5e1`) — TC-009 extended to verify both remaining cards (Playwright E2E + CI/CD Automation Suite, API + Database Integrity) render with valid links; assert Insight Widget absent; TEST_CASES.md v1.1, TEST_PLAN.md v1.1, qa-project-context.md and README.md updated; full Playwright suite passes (26 passed, 4 skipped, 0 failed) across 3 viewports; TC-008 axe accessibility passes; privacy grep confirms zero private URLs/personal data |
 
 ## Moved in from site repo (reference)
 
