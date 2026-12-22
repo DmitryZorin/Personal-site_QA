@@ -344,7 +344,7 @@
 
 ## TC-017: Contact block renders (CV button + contact details)
 
-**Priority:** P2  **Component:** Homepage — `#contact` section  **Spec File:** `contact.spec.ts`  **Jira:** PS-34
+**Priority:** P2  **Component:** Homepage — `#contact` section  **Spec File:** `contact.spec.ts`  **Jira:** PS-30
 
 **Steps:**
 1. Navigate to `/` and scroll to `#contact`
@@ -387,7 +387,7 @@
 
 ## TC-027: Scroll extremes + deep-link jump
 
-**Priority:** P2  **Component:** Scrolling — deep links and extremes  **Spec File:** `scroll.spec.ts`  **Jira:** PS-32
+**Priority:** P2  **Component:** Scrolling — deep links and extremes  **Spec File:** `scroll.spec.ts`  **Jira:** PS-28
 
 **Steps:**
 1. Navigate to `/#contact` — assert `#contact` section in viewport
@@ -405,7 +405,7 @@
 
 ## TC-030: SEO/metadata completeness (title, description, lang, charset, viewport)
 
-**Priority:** P2  **Component:** Homepage — `<head>` metadata  **Spec File:** `seo.spec.ts`  **Jira:** PS-33
+**Priority:** P2  **Component:** Homepage — `<head>` metadata  **Spec File:** `seo.spec.ts`  **Jira:** PS-29
 
 **Steps:**
 1. Navigate to `/`
@@ -428,7 +428,7 @@
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
 | 1.3 | 2026-12-22 | Dmitry Zorin | Added TC-013 (PS-23) — downloaded CV PDF integrity and currency check using Node built-ins only |
-| 1.4 | 2026-12-22 | Dmitry Zorin | Added TC-014 (footer quick links), TC-015 (keyboard navigation), TC-016 (expertise tabs keyboard), TC-017 (contact block), TC-020 (invalid route 404), TC-027 (scroll extremes + deep-link), TC-030 (SEO/metadata completeness) |
+| 1.4 | 2026-12-22 | Dmitry Zorin | Added TC-014 (PS-27), TC-015 (PS-24), TC-016 (PS-25), TC-017 (PS-30), TC-020 (PS-26), TC-027 (PS-28), TC-030 (PS-29) |
 
 ---
 
