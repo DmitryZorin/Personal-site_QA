@@ -33,7 +33,7 @@ Validate the portfolio website's functional, responsive, and accessibility requi
 | **Responsive** | Layout correctness at 3 viewports: Chromium desktop (1280×720), Mobile Chrome Pixel 5 (393×851), Mobile Safari iPhone 12 (390×844); no horizontal overflow at narrow widths; hero Stats cards render with equal heights at mobile widths |
 | **Console Health** | Zero `console.error` messages; zero uncaught page exceptions; zero failed network requests (4xx/5xx for same-origin resources) |
 | **Accessibility** | Axe-core scan for critical and serious WCAG violations; ARIA `role`/`aria-selected` validation on interactive tabs |
-| **Assets** | CV PDF file returns 200 OK with `content-type: application/pdf` and `content-disposition: inline` (live site behavior) |
+| **Assets** | CV PDF file returns 200 OK with `content-type: application/pdf` and `content-disposition: inline` (live site behavior); downloaded file content validated for integrity and currency (TC-013) |
 | **SEO/Metadata** | Skip-link present and functional (TC-011); `og:url`, `og:image` metadata present (TC-012) |
 
 ### 2.2 Out of Scope

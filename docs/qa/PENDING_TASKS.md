@@ -9,6 +9,8 @@ Stage key: `e2e` (test-automation work), `later` (no fixed stage yet).
 
 | # | Task | Stage | Why deferred | Completion criteria |
 |---|------|-------|--------------|---------------------|
+| PS-23 | TC-013: Downloaded CV PDF integrity and currency check | e2e | N/A — being implemented in `feat/PS-23-cv-content-verification` | TC-013 spec added to `cv-download.spec.ts`; `npx tsc --noEmit` clean; `cv-download.spec.ts` passes across all 3 viewports; content markers (`Dmitry Zorin`, `dmitry-zorin-qa.vercel.app`, `%PDF-`, page count) validated on downloaded file |
+| PS-23 | Deep FlateDecode PDF text-stream verification | later | Node built-ins cannot decompress FlateDecode streams; adds dependency risk | Add PDF parser (e.g., `pdf-parse` or `pdfjs-dist`) to `package.json` and verify full CV text (name, role, year) in downloaded file; non-blocking for PS-23 |
 
 > **No open QA/test-automation tasks.** The companion site API + database feature (formerly QT-1) is tracked in the `Personal-site` repo roadmap (`docs/pending-tasks.md`, `PLAN.md`). QA tasks for that feature will be logged here once the site feature lands.
 

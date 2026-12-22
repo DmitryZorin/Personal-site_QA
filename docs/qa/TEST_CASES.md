@@ -25,6 +25,7 @@
 | TC-010 | Hero Stats cards equal rendered height on mobile | P1 | `stats-heights.spec.ts` | Done |
 | TC-011 | Skip-link functional smoke check | P2 | `homepage.spec.ts` | Done |
 | TC-012 | Open Graph metadata (`og:url`, `og:image`) | P2 | `homepage.spec.ts` | Done |
+| TC-013 | Downloaded CV PDF integrity and currency | P0 | `cv-download.spec.ts` | Done |
 
 ---
 
@@ -106,7 +107,7 @@
 1. Locate CV button in Nav
 2. Assert `href` ends with `.pdf`, `download` attr present
 3. Click ? intercept response
-4. Assert 200 OK, `content-type: application/pdf`, `content-disposition: attachment`
+4. Assert 200 OK, `content-type: application/pdf`, `content-disposition: inline`
 
 **Expected:**
 - CV link: `/CV_Dmitry_Zorin_QA_Engineer.pdf`
@@ -244,6 +245,38 @@
 **Expected:**  
 - `og:url` content matches the deployed BASE_URL  
 - `og:image` content is non-empty  
+
+---
+
+## TC-013: Downloaded CV PDF Integrity and Currency
+
+**Priority:** P0  
+**Component:** CV download (Nav + Footer)  
+**Jira:** PS-23  
+
+**Steps:**
+
+1. Navigate to homepage
+2. Assert CV link present in Nav (`role="link"`, name `CV`) with `href="/CV_Dmitry_Zorin_QA_Engineer.pdf"` and `download` attribute
+3. Assert CV link present in Footer (`role="link"`, name matching `/Download CV/`) with same `href` and `download` attribute
+4. Click Nav CV button; intercept download event via `page.waitForEvent('download')`
+5. Assert `download.failure()` is null and `download.path()` is non-null
+6. Read downloaded file with Node built-in `fs`; assert non-empty byte size
+7. Assert file starts with `%PDF-` header
+8. Assert content contains currency markers: `Dmitry Zorin`, `dmitry-zorin-qa.vercel.app`
+9. Assert page count (`/Count N`) > 0 (guard against empty/stale PDF)
+
+**Expected:**
+- CV link visible in both Nav and Footer with correct `href` and `download` attribute
+- Download completes without failure
+- Downloaded file is non-empty, valid PDF, contains current CV metadata
+- Uses Node built-in `fs` only — no PDF parser dependencies added to `package.json`
+- Runs across all 3 viewports (desktop, mobile-chrome, mobile-safari)
+
+**Version History:**
+| Version | Date | Author | Changes |
+|---------|------|--------|---------|
+| 1.3 | 2026-12-22 | Dmitry Zorin | Added TC-013 (PS-23) — downloaded CV PDF integrity and currency check using Node built-ins only |
 
 ---
 
