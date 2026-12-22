@@ -4,7 +4,7 @@
 **Repository:** https://github.com/DmitryZorin/Personal-site_QA  
 **SUT:** https://dmitry-zorin-qa.vercel.app  
 **Test Framework:** Playwright (TypeScript)  
-**Version:** 1.2  
+**Version:** 1.3  
 **Date:** 2026-12-22  
 **Author:** Dmitry Zorin  
 
@@ -29,10 +29,10 @@ Validate the portfolio website's functional, responsive, and accessibility requi
 
 | Category | Coverage |
 |----------|----------|
-| **Functional** | Homepage load with zero errors; navigation anchor scrolling (desktop); mobile hamburger drawer; Expertise tab switching with ARIA state management; CV PDF download validation (incl. abort/failure & recovery per TC-031); external link attributes (GitHub, LinkedIn); footer QUICK LINKS anchor scrolling; full keyboard navigation (Tab/focus, roving tabIndex); expertise tabs WAI-ARIA keyboard navigation (Arrow keys, Home, End); contact block content rendering; invalid route/query/hash handling (TC-020, TC-033); broken static asset resilience (TC-032) |
-| **Responsive** | Layout correctness at 3 viewports: Chromium desktop (1280×720), Mobile Chrome Pixel 5 (393×851), Mobile Safari iPhone 12 (390×844); no horizontal overflow at narrow widths; hero Stats cards render with equal heights at mobile widths |
+| **Functional** | Homepage load with zero errors; navigation anchor scrolling (desktop); mobile hamburger drawer; Expertise tab switching with ARIA state management; CV PDF download validation (incl. abort/failure & recovery per TC-031); external link attributes (GitHub, LinkedIn); footer QUICK LINKS anchor scrolling; full keyboard navigation (Tab/focus, roving tabIndex); expertise tabs WAI-ARIA keyboard navigation (Arrow keys, Home, End); contact block content rendering; invalid route/query/hash handling (TC-020, TC-033); broken static asset resilience (TC-032); dynamic viewport resize resilience desktop ↔ mobile ↔ desktop (TC-034); text-zoom 200% reflow (TC-035); reduced-motion compliance (TC-036) |
+| **Responsive** | Layout correctness at 3 viewports: Chromium desktop (1280×720), Mobile Chrome Pixel 5 (393×851), Mobile Safari iPhone 12 (390×844); no horizontal overflow at narrow widths; hero Stats cards render with equal heights at mobile widths; layout survives desktop → mobile → desktop resize with no stuck drawer overlay (TC-034); layout reflows without overflow at 200% effective text zoom (TC-035) |
 | **Console Health** | Zero `console.error` messages; zero uncaught page exceptions; zero failed network requests (4xx/5xx for same-origin resources) |
-| **Accessibility** | Axe-core scan for critical and serious WCAG violations; ARIA `role`/`aria-selected` validation on interactive tabs |
+| **Accessibility** | Axe-core scan for critical and serious WCAG violations; ARIA `role`/`aria-selected` validation on interactive tabs; reduced-motion compliance (`prefers-reduced-motion: reduce`, TC-036); text resize to 200% without loss of content (WCAG 1.4.4, TC-035) |
 | **Assets** | CV PDF file returns 200 OK with `content-type: application/pdf` and `content-disposition: inline` (live site behavior); downloaded file content validated for integrity and currency (TC-013); CV download abort/failure & recovery (TC-031); broken static asset (404/failed load) does not break page shell (TC-032) |
 | **SEO/Metadata** | Skip-link present and functional (TC-011); `og:url`, `og:image` metadata present (TC-012); core document metadata: `<title>`, `description`, `lang`, `charset`, `viewport` (TC-030) |
 
@@ -68,6 +68,9 @@ Validate the portfolio website's functional, responsive, and accessibility requi
 | **P1** | CV download hangs/fails on network interruption and leaves shell unusable | TC-031 | Core user goal blocked during flaky network; poor error resilience |
 | **P1** | Broken/missing static asset (404/failed load) crashes page or breaks shell | TC-032 | Asset failure cascades into broken page; unprofessional degradation |
 | **P1** | Invalid query parameters or nonexistent anchor hash crashes app | TC-033 | Users hitting malformed URLs are stranded; unprofessional error handling |
+| **P1** | Layout breaks under viewport resize — horizontal overflow or stuck mobile drawer overlay when resizing back to desktop | TC-034 | Users resizing/rotating devices see broken layout or blocked controls |
+| **P1** | Text resized to 200% clips content or forces two-dimensional scrolling | TC-035 | WCAG 1.4.4 failure; magnified text content becomes unusable |
+| **P1** | Reduced motion preference ignored — reveal animations delay content visibility | TC-036 | Vestibular users harmed by unrequested motion; content visibility delayed |
 | **P2** | Footer quick links broken or do not scroll | TC-014 | Secondary navigation path broken; users cannot reach sections from footer |
 | **P2** | Core document metadata missing (`<title>`, `description`, `lang`, `charset`, `viewport`) | TC-030 | SEO and sharing degraded; document not properly identified |
 
