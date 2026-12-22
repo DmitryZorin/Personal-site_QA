@@ -17,7 +17,7 @@ This repository contains Playwright-based end-to-end tests, Page Object Model (P
 | **Viewports** | 3 Playwright projects: Chromium desktop (1280×720), Mobile Chrome Pixel 5 (393×851), Mobile Safari iPhone 12 (390×844) |
 | **CI** | GitHub Actions — typecheck → E2E; `playwright-report/` uploaded every run, `test-results/` uploaded when failure artifacts are produced |
 
-## Test Coverage (TC-001 → TC-010)
+## Test Coverage (TC-001 → TC-030)
 
 | ID | Priority | Spec | Description |
 |----|----------|------|-------------|
@@ -31,6 +31,16 @@ This repository contains Playwright-based end-to-end tests, Page Object Model (P
 | TC-008 | P2 | `accessibility.spec.ts` | Accessibility baseline (critical/serious) |
 | TC-009 | P2 | `portfolio-card.spec.ts` | Portfolio project cards render with links (both remaining cards) |
 | TC-010 | P2 | `stats-heights.spec.ts` | Hero Stats cards render with equal heights on mobile viewports |
+| TC-011 | P2 | `homepage.spec.ts` | Skip-link functional smoke check |
+| TC-012 | P2 | `homepage.spec.ts` | Open Graph metadata (`og:url`, `og:image`) |
+| TC-013 | P0 | `cv-download.spec.ts` | Downloaded CV PDF integrity and currency |
+| TC-014 | P2 | `footer-nav.spec.ts` | Footer quick links scroll to sections |
+| TC-015 | P1 | `keyboard-nav.spec.ts` | Full keyboard navigation (Tab / focus management) |
+| TC-016 | P1 | `expertise-tabs.spec.ts` | Expertise tabs keyboard activation (Enter / Space) |
+| TC-017 | P2 | `contact.spec.ts` | Contact block renders (CV button + contact details) |
+| TC-020 | P1 | `negative.spec.ts` | Invalid route returns graceful 404, shell recovers |
+| TC-027 | P2 | `scroll.spec.ts` | Scroll extremes + deep-link jump |
+| TC-030 | P2 | `seo.spec.ts` | SEO/metadata completeness (title, description, lang, charset, viewport) |
 
 See `docs/qa/TEST_CASES.md` for full test case details.
 

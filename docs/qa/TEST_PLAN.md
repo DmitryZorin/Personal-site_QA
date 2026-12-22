@@ -29,12 +29,12 @@ Validate the portfolio website's functional, responsive, and accessibility requi
 
 | Category | Coverage |
 |----------|----------|
-| **Functional** | Homepage load with zero errors; navigation anchor scrolling (desktop); mobile hamburger drawer; Expertise tab switching with ARIA state management; CV PDF download validation; external link attributes (GitHub, LinkedIn) |
+| **Functional** | Homepage load with zero errors; navigation anchor scrolling (desktop); mobile hamburger drawer; Expertise tab switching with ARIA state management; CV PDF download validation; external link attributes (GitHub, LinkedIn); footer QUICK LINKS anchor scrolling; full keyboard navigation (Tab/focus); expertise tabs keyboard activation (Enter/Space); contact block content rendering |
 | **Responsive** | Layout correctness at 3 viewports: Chromium desktop (1280×720), Mobile Chrome Pixel 5 (393×851), Mobile Safari iPhone 12 (390×844); no horizontal overflow at narrow widths; hero Stats cards render with equal heights at mobile widths |
 | **Console Health** | Zero `console.error` messages; zero uncaught page exceptions; zero failed network requests (4xx/5xx for same-origin resources) |
 | **Accessibility** | Axe-core scan for critical and serious WCAG violations; ARIA `role`/`aria-selected` validation on interactive tabs |
 | **Assets** | CV PDF file returns 200 OK with `content-type: application/pdf` and `content-disposition: inline` (live site behavior); downloaded file content validated for integrity and currency (TC-013) |
-| **SEO/Metadata** | Skip-link present and functional (TC-011); `og:url`, `og:image` metadata present (TC-012) |
+| **SEO/Metadata** | Skip-link present and functional (TC-011); `og:url`, `og:image` metadata present (TC-012); core document metadata: `<title>`, `description`, `lang`, `charset`, `viewport` (TC-030) |
 
 ### 2.2 Out of Scope
 
@@ -62,6 +62,10 @@ Validate the portfolio website's functional, responsive, and accessibility requi
 | **P2** | Portfolio project cards do not render (both remaining cards) | TC-009 | Meta-test: Projects section shows two cards after PS-15 removal |
 | **P2** | Skip-link missing or non-functional | TC-011 | Keyboard users cannot bypass nav; WCAG 2.4.1 gap |
 | **P2** | Open Graph metadata missing or empty | TC-012 | Link previews broken when sharing portfolio |
+| **P1** | Keyboard navigation broken (skip-link unreachable, interactive elements not focusable) | TC-015 | Keyboard-only users cannot navigate the site; WCAG 2.1.1 gap |
+| **P1** | Invalid route crashes app or leaves shell unusable | TC-020 | Users hitting mistyped URLs are stranded; unprofessional error handling |
+| **P2** | Footer quick links broken or do not scroll | TC-014 | Secondary navigation path broken; users cannot reach sections from footer |
+| **P2** | Core document metadata missing (`<title>`, `description`, `lang`, `charset`, `viewport`) | TC-030 | SEO and sharing degraded; document not properly identified |
 
 **Failure Tolerance:**
 - P0 failures block CI/CD pipeline merge
