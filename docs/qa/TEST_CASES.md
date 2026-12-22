@@ -3,8 +3,8 @@
 **Project:** Dmitry Zorin — QA Engineer Portfolio  
 **Repository:** https://github.com/DmitryZorin/Personal-site_QA  
 **Test Framework:** Playwright (TypeScript)  
-**Version:** 1.3  
-**Date:** 2026-12-21  
+**Version:** 1.6  
+**Date:** 2026-12-22  
 **Author:** Dmitry Zorin  
 
 ---
@@ -36,6 +36,9 @@
 | TC-031 | CV download abort then recovery | P1 | `negative-resilience.spec.ts` | Done |
 | TC-032 | Broken static asset does not break page shell | P1 | `negative-resilience.spec.ts` | Done |
 | TC-033 | Invalid query parameters and nonexistent anchor hash | P1 | `negative-resilience.spec.ts` | Done |
+| TC-034 | Dynamic viewport resize resilience (desktop → mobile → desktop) | P1 | `adaptive-layout.spec.ts` | Done |
+| TC-035 | Text zoom 200% reflow (WCAG 1.4.4) | P1 | `adaptive-layout.spec.ts` | Done |
+| TC-036 | Reduced motion compliance (`prefers-reduced-motion: reduce`) | P1 | `adaptive-layout.spec.ts` | Done |
 
 ---
 
@@ -508,12 +511,68 @@ download-failure behavior remains a manual/smoke check.
 
 ---
 
+## TC-034: Dynamic Viewport Resize Resilience
+
+**Priority:** P1  **Component:** Responsive layout — viewport transitions  **Spec File:** `adaptive-layout.spec.ts`  **Jira:** PS-Wave2
+
+**Steps:**
+1. Navigate to `/` on desktop (1280×720)
+2. Assert no horizontal overflow (`document.documentElement.scrollWidth <= document.documentElement.clientWidth`); hamburger hidden, desktop nav anchors visible
+3. Click a nav anchor → assert target section scrolls into viewport (nav interactive)
+4. Resize mid-session to mobile (390×844) via `page.setViewportSize`; assert no horizontal overflow, hamburger visible, desktop nav hidden
+5. Open hamburger drawer, click a nav link → drawer closes, target section in viewport
+6. Resize back to desktop (1280×720) via `page.setViewportSize`; assert no stuck overlay (drawer nav removed, hamburger hidden, desktop nav visible)
+7. Click a nav anchor and an Expertise tab → both respond after the resize
+
+**Expected:**
+- Layout transitions cleanly desktop → mobile → desktop with no horizontal overflow at any step
+- Mobile drawer opens/closes cleanly; no stuck overlay or blocked controls after returning to desktop
+- Nav anchors and Expertise tabs remain interactive before and after resize
+- Zero console errors, zero uncaught page exceptions, zero failed same-origin requests
+
+---
+
+## TC-035: Text Zoom 200% Reflow (WCAG 1.4.4)
+
+**Priority:** P1  **Component:** Responsive layout — text resize  **Spec File:** `adaptive-layout.spec.ts`  **Jira:** PS-Wave2
+
+**Steps:**
+1. Navigate to `/` on desktop (1280×720); assert no horizontal overflow at baseline
+2. Simulate 200% text scaling: effective reflow width 640 CSS px (1280 ÷ 2) via `page.setViewportSize({ width: 640, height: 720 })`; wait for `document.fonts.ready`
+3. For each section (#top hero, #about, #expertise, #career, #contact): assert no section-internal horizontal overflow (`scrollWidth <= clientWidth`) and no page-level horizontal overflow
+4. Assert primary text/controls visible and unclipped: hero heading, About heading (`01 // ABOUT`), Expertise tablist, Career heading (`03 // CAREER`), Contact `Download CV (PDF)` link
+
+**Expected:**
+- No horizontal overflow at document or section level at 200% effective text zoom
+- No overlapping/clipped primary text or controls; all key sections and primary controls render visible
+- Note: the deployed SUT renders the hero section as `#top`; no `#hero` id exists in the live DOM, so `#top` is asserted for the hero section
+
+---
+
+## TC-036: Reduced Motion Compliance (`prefers-reduced-motion: reduce`)
+
+**Priority:** P1  **Component:** Animation / motion  **Spec File:** `adaptive-layout.spec.ts`  **Jira:** PS-Wave2
+
+**Steps:**
+1. Assert `prefers-reduced-motion: reduce` is active — enforced globally in `tests/fixtures/test-base.ts` via `page.emulateMedia({ reducedMotion: 'reduce' })` in `test.beforeEach`
+2. Navigate to `/`
+3. Assert reveal/scroll-triggered elements (`.reveal`) render immediately: `opacity: 1`, `transform: none`, `transition: none`, no motion delay blocking visibility (bounded poll ≤ 2000 ms)
+
+**Expected:**
+- `window.matchMedia('(prefers-reduced-motion: reduce)').matches` is true
+- Reveal elements reach their final non-animated state immediately on load; no opacity/transform transitions delayed by animation duration
+- At least one `.reveal` element present (guard against a vacuous pass)
+- Zero uncaught page exceptions
+
+---
+
 **Version History:**
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
 | 1.3 | 2026-12-22 | Dmitry Zorin | Added TC-013 (PS-23) — downloaded CV PDF integrity and currency check using Node built-ins only |
 | 1.4 | 2026-12-22 | Dmitry Zorin | Added TC-014 (PS-27), TC-015 (PS-24), TC-016 (PS-25), TC-017 (PS-30), TC-020 (PS-26), TC-027 (PS-28), TC-030 (PS-29) |
 | 1.5 | 2026-12-22 | Dmitry Zorin | PS-Wave2 Batch 1: Added TC-031 (CV download abort & recovery), TC-032 (broken static asset resilience), TC-033 (invalid query params & nonexistent anchor hash) in `negative-resilience.spec.ts` |
+| 1.6 | 2026-12-22 | Dmitry Zorin | PS-Wave2 Batch 2: Added TC-034 (dynamic viewport resize resilience), TC-035 (text zoom 200% reflow / WCAG 1.4.4), TC-036 (reduced motion compliance) in `adaptive-layout.spec.ts` |
 
 ---
 
@@ -535,3 +594,4 @@ download-failure behavior remains a manual/smoke check.
 | 1.3 | 2026-12-21 | Dmitry Zorin | PS-19 Phase B: Replaced fragile `div.clip-tag` locator in TC-010 with stable `data-testid="hero-stat-card"` via `HomePage.statsCards()` POM update; no spec logic changes |
 | 1.4 | 2026-12-22 | Dmitry Zorin | Added TC-014 (PS-27), TC-015 (PS-24), TC-016 (PS-25), TC-017 (PS-30), TC-020 (PS-26), TC-027 (PS-28), TC-030 (PS-29) |
 | 1.5 | 2026-12-22 | Dmitry Zorin | PS-Wave2 Batch 1: Added TC-031, TC-032, TC-033 in `negative-resilience.spec.ts` |
+| 1.6 | 2026-12-22 | Dmitry Zorin | PS-Wave2 Batch 2: Added TC-034 (dynamic viewport resize resilience), TC-035 (text zoom 200% reflow / WCAG 1.4.4), TC-036 (reduced motion compliance) in `adaptive-layout.spec.ts` |
