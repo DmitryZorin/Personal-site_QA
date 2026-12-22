@@ -26,6 +26,13 @@
 | TC-011 | Skip-link functional smoke check | P2 | `homepage.spec.ts` | Done |
 | TC-012 | Open Graph metadata (`og:url`, `og:image`) | P2 | `homepage.spec.ts` | Done |
 | TC-013 | Downloaded CV PDF integrity and currency | P0 | `cv-download.spec.ts` | Done |
+| TC-014 | Footer quick links scroll to sections | P2 | `footer-nav.spec.ts` | Done |
+| TC-015 | Full keyboard navigation (Tab / focus management) | P1 | `keyboard-nav.spec.ts` | Done |
+| TC-016 | Expertise tabs keyboard activation (Enter / Space) | P1 | `expertise-tabs.spec.ts` | Done |
+| TC-017 | Contact block renders (CV button + contact details) | P2 | `contact.spec.ts` | Done |
+| TC-020 | Invalid route returns graceful 404, shell recovers | P1 | `negative.spec.ts` | Done |
+| TC-027 | Scroll extremes + deep-link jump | P2 | `scroll.spec.ts` | Done |
+| TC-030 | SEO/metadata completeness (title, description, lang, charset, viewport) | P2 | `seo.spec.ts` | Done |
 
 ---
 
@@ -273,10 +280,155 @@
 - Uses Node built-in `fs` only — no PDF parser dependencies added to `package.json`
 - Runs across all 3 viewports (desktop, mobile-chrome, mobile-safari)
 
+---
+
+## TC-014: Footer quick links scroll to sections
+
+**Priority:** P2  **Component:** Footer — QUICK LINKS  **Spec File:** `footer-nav.spec.ts`  **Jira:** PS-27
+
+**Steps:**
+1. Navigate to `/` on desktop (1280×720)
+2. Click each Footer QUICK LINK: About, Expertise, Career, Projects
+3. Assert target section scrolls into viewport
+
+**Expected:**
+- URL hash updates to `#<section-id>` after each click
+- Matching `#about`, `#expertise`, `#career`, `#projects` section visible in viewport
+- Uses `FooterPage.quickLink(label)` POM and `expectSectionInViewport()` helper
+- Zero console errors, zero failed same-origin requests
+
+**Why it adds value:** TC-002 covers header nav anchors; TC-003 covers mobile drawer. Footer QUICK LINKS are a secondary navigation path not previously tested.
+
+---
+
+## TC-015: Full keyboard navigation (Tab / focus management)
+
+**Priority:** P1  **Component:** Homepage — keyboard accessibility  **Spec File:** `keyboard-nav.spec.ts`  **Jira:** PS-24
+
+**Steps:**
+1. Navigate to `/`
+2. Press `Tab` from `<body>` — assert skip-link receives focus
+3. Press `Tab` again — assert focus moves to a visible, enabled interactive element (`<a>` or `<button>`)
+4. Focus CV button directly — assert it receives focus
+
+**Expected:**
+- Skip-link (`Skip to content`) is keyboard-reachable and focusable
+- Tab moves focus through interactive elements in logical DOM order
+- CV button is keyboard-focusable
+- Zero console errors, zero uncaught page exceptions, zero failed same-origin requests
+
+**Why it adds value:** TC-011 covers skip-link focus only. No full keyboard journey, focus-order, or interactive-element focusability test exists.
+
+---
+
+## TC-016: Expertise tabs keyboard activation (Enter / Space)
+
+**Priority:** P1  **Component:** Expertise tabs  **Spec File:** `expertise-tabs.spec.ts`  **Jira:** PS-25
+
+**Steps:**
+1. Navigate to `/` and scroll to `#expertise`
+2. Assert 4 tabs render with `role="tab"`
+3. Focus each tab and press `Enter` — assert `aria-selected="true"` and panel heading updates
+4. Focus last tab and press `Space` — assert activation
+5. Assert non-active tabs have `aria-selected="false"`
+
+**Expected:**
+- Each tab is keyboard-focusable
+- Enter/Space activates the focused tab and updates `aria-selected`
+- Panel heading matches the activated tab
+- Non-active tabs retain `aria-selected="false"`
+
+**Why it adds value:** TC-004 covers click-based tab switching with ARIA state. No keyboard activation (Enter/Space) test exists for the expertise tabs. Note: ArrowRight/Left roving focus is not implemented by the SUT and is therefore not asserted.
+
+---
+
+## TC-017: Contact block renders (CV button + contact details)
+
+**Priority:** P2  **Component:** Homepage — `#contact` section  **Spec File:** `contact.spec.ts`  **Jira:** PS-30
+
+**Steps:**
+1. Navigate to `/` and scroll to `#contact`
+2. Assert contact section is visible
+3. Assert `Download CV (PDF)` link present with CV `href` and `download` attribute
+4. Assert contact details present: Ramat Gan, Israel; +972 phone; zorindmitriy13@gmail.com
+5. Assert "Open to QA Engineer roles" statement present
+
+**Expected:**
+- `#contact` section visible
+- CV download link in contact block renders with correct `href` (`/CV_Dmitry_Zorin_QA_Engineer.pdf`) and `download` attribute
+- Address, phone, email, and role statement all present in contact block
+
+**Why it adds value:** TC-005/TC-013 cover CV download mechanics and file integrity, but not contact-block content rendering. No test asserts Contact section content.
+
+---
+
+## TC-020: Invalid route returns graceful 404, shell recovers
+
+**Priority:** P1  **Component:** Routing — invalid routes  **Spec File:** `negative.spec.ts`  **Jira:** PS-26
+
+**Steps:**
+1. Navigate to `/this-route-does-not-exist-xyz`
+2. Assert server returns HTTP 404
+3. Assert page loads without uncaught exception
+4. Recover by navigating to `/` — assert homepage loads (`#about` visible)
+5. Assert recovered page has no uncaught exceptions
+
+**Expected:**
+- Invalid route returns HTTP 404 (confirmed live SUT behavior)
+- No uncaught page exceptions on the 404 page
+- Navigation shell recovers — direct navigation to homepage works
+- No residual uncaught exceptions after recovery
+
+**Notes:** `expectNoConsoleErrors` / `expectNoNetworkErrors` fixtures are intentionally NOT used because the expected 404 response and browser 404 resource logs would cause false failures. Manual `pageerror` checking is used instead.
+
+**Why it adds value:** No invalid-route / 404 handling test exists.
+
+---
+
+## TC-027: Scroll extremes + deep-link jump
+
+**Priority:** P2  **Component:** Scrolling — deep links and extremes  **Spec File:** `scroll.spec.ts`  **Jira:** PS-28
+
+**Steps:**
+1. Navigate to `/#contact` — assert `#contact` section in viewport
+2. Scroll to bottom — assert footer visible
+3. Scroll to top — assert header visible and scrollY < 100
+
+**Expected:**
+- Direct deep-link navigation to `#contact` lands the section in viewport
+- Scroll to bottom reveals footer
+- Scroll to top returns scroll position near 0
+
+**Why it adds value:** TC-002 scrolls via nav click from top. No direct deep-link URL test or bottom-scroll test exists.
+
+---
+
+## TC-030: SEO/metadata completeness (title, description, lang, charset, viewport)
+
+**Priority:** P2  **Component:** Homepage — `<head>` metadata  **Spec File:** `seo.spec.ts`  **Jira:** PS-29
+
+**Steps:**
+1. Navigate to `/`
+2. Assert `<title>` is present and non-empty
+3. Assert `meta[name="description"]` is present and non-empty
+4. Assert `html lang` starts with "en"
+5. Assert `meta[charset]` is present
+6. Assert `meta[name="viewport"]` is present
+
+**Expected:**
+- `<title>` non-empty (observed: "Dmitry Zorin — Software QA Engineer | ISTQB® Certified")
+- `meta description` non-empty
+- `html lang="en"` (or variant like "en-US")
+- `charset=utf-8` present
+- `meta viewport` present
+
+**Why it adds value:** TC-012 covers `og:url`/`og:image` only. This extends metadata hygiene to core document metadata for SEO and sharing.
+
 **Version History:**
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
 | 1.3 | 2026-12-22 | Dmitry Zorin | Added TC-013 (PS-23) — downloaded CV PDF integrity and currency check using Node built-ins only |
+| 1.4 | 2026-12-22 | Dmitry Zorin | Added TC-014 (PS-27), TC-015 (PS-24), TC-016 (PS-25), TC-017 (PS-30), TC-020 (PS-26), TC-027 (PS-28), TC-030 (PS-29) |
 
 ---
 
