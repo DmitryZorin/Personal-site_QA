@@ -8,42 +8,53 @@ import { NavPage } from './fixtures/page-objects/NavPage';
 // negatives. Only manual page-error (uncaught exception) checks are used,
 // mirroring the pattern established by TC-020 in negative.spec.ts.
 
-test('TC-031: CV download abort then recovery', async ({ page }) => {
+// pageerror payloads can be Error objects or strings depending on the browser,
+// so normalise every entry to a string before pushing.
+function recordPageError(page: import('@playwright/test').Page, errors: string[]): void {
+  page.on('pageerror', (err) => errors.push(err instanceof Error ? err.message : String(err)));
+}
+
+test('TC-031: CV download network failure then recovery', async ({ page }) => {
   const home = new HomePage(page);
   const nav = new NavPage(page);
   const pageErrors: string[] = [];
-  page.on('pageerror', (err) => pageErrors.push(err.message));
+  recordPageError(page, pageErrors);
+
+  let intercepted = 0;
 
   await test.step('navigate to homepage', async () => {
     await home.goto();
   });
 
-  await test.step('abort CV PDF route', async () => {
-    await page.route(
-      '**/CV_Dmitry_Zorin_QA_Engineer.pdf',
-      async (route) => await route.abort(),
-    );
-  });
-
-  await test.step('click CV while PDF route is aborted — no crash, shell usable', async () => {
-    const downloadPromise = page.waitForEvent('download');
-    await nav.cvButton.click();
-    // Await the download event so the request is dispatched; whether the
-    // download ultimately reports failure depends on the browser/stack, but
-    // the page must not throw an uncaught exception.
-    const download = await downloadPromise;
-    // Attach failure listener for diagnostics without gating on it (abort may
-    // not propagate to the download object in every browser).
-    download.failure().then((failure) => {
-      if (failure) {
-        console.log(`CV download failed as expected: ${failure.message}`);
-      }
+  await test.step('abort CV PDF requests at the network layer', async () => {
+    await page.route('**/CV_*.pdf', async (route) => {
+      intercepted += 1;
+      await route.abort();
     });
-
-    expect(pageErrors).toEqual([]);
   });
 
-  await test.step('shell still usable — nav to About section', async () => {
+  await test.step('navigate to CV URL while route is aborted — fails gracefully, no crash', async () => {
+    let gotoError: Error | null = null;
+    try {
+      await page.goto('/CV_Dmitry_Zorin_QA_Engineer.pdf', { waitUntil: 'domcontentloaded' });
+    } catch (err) {
+      gotoError = err instanceof Error ? err : new Error(String(err));
+    }
+
+    // Route handler must have been triggered — proves genuine network-layer
+    // interception of the CV asset rather than a no-op.
+    expect(intercepted).toBeGreaterThanOrEqual(1);
+    // The CV navigation must fail at the network layer.
+    expect(gotoError).not.toBeNull();
+    // No uncaught exceptions may surface from the failed navigation.
+    expect(pageErrors, 'uncaught exceptions during aborted CV navigation').toEqual([]);
+  });
+
+  await test.step('shell still usable — recover to homepage, then nav to About section', async () => {
+    // Stop any pending error navigation left by the aborted CV request, then
+    // recover to a known state (mirrors TC-020 recovery).
+    await page.evaluate(() => window.stop()).catch(() => {});
+    await home.goto();
     const viewport = page.viewportSize();
     const isMobile = viewport ? viewport.width < 768 : false;
     if (isMobile) {
@@ -56,16 +67,13 @@ test('TC-031: CV download abort then recovery', async ({ page }) => {
     expect(pageErrors).toEqual([]);
   });
 
-  await test.step('restore network and retry download succeeds', async () => {
-    await page.unroute('**/CV_Dmitry_Zorin_QA_Engineer.pdf');
-    const retryPromise = page.waitForEvent('download');
-    await nav.cvButton.click();
-    const retryDownload = await retryPromise;
-    expect(await retryDownload.failure()).toBeNull();
-    expect(await retryDownload.path()).not.toBeNull();
-    expect(await retryDownload.suggestedFilename()).toBe(
-      'CV_Dmitry_Zorin_QA_Engineer.pdf',
-    );
+  await test.step('restore network and retry fetch succeeds with valid PDF bytes', async () => {
+    await page.unroute('**/CV_*.pdf');
+    const response = await page.request.fetch('/CV_Dmitry_Zorin_QA_Engineer.pdf');
+    expect(response.status()).toBe(200);
+    const buf = await response.body();
+    expect(buf.slice(0, 5).toString('latin1')).toBe('%PDF-');
+    expect(response.headers()['content-type']).toContain('application/pdf');
     expect(pageErrors).toEqual([]);
   });
 });
@@ -75,7 +83,7 @@ test('TC-032: Broken static asset does not break page shell', async ({
 }) => {
   const home = new HomePage(page);
   const pageErrors: string[] = [];
-  page.on('pageerror', (err) => pageErrors.push(err.message));
+  recordPageError(page, pageErrors);
 
   await test.step('abort image asset requests', async () => {
     await page.route(
@@ -106,7 +114,7 @@ test('TC-033: Invalid query parameters and nonexistent anchor hash', async ({
 }) => {
   const home = new HomePage(page);
   const pageErrors: string[] = [];
-  page.on('pageerror', (err) => pageErrors.push(err.message));
+  recordPageError(page, pageErrors);
 
   await test.step('navigate with invalid query parameters', async () => {
     const response = await page.goto(

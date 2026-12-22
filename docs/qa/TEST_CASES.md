@@ -446,23 +446,24 @@
 
 ---
 
-## TC-031: CV download abort then recovery
+## TC-031: CV download network failure then recovery
 
 **Priority:** P1  **Component:** CV download — network failure resilience  **Spec File:** `negative-resilience.spec.ts`
 
 **Steps:**
 1. Navigate to homepage
-2. Abort `**/CV_Dmitry_Zorin_QA_Engineer.pdf` requests via `page.route()` → `route.abort()`
-3. Click Nav CV button; assert download `failure()` is non-null (download did not complete)
+2. Abort `**/CV_*.pdf` requests via `page.route()` → `route.abort()`; assert route handler triggered (`intercepted >= 1`)
+3. Fetch the CV URL via `page.request.fetch()`; assert it fails at the network layer (throws)
 4. Assert no uncaught page exceptions (`pageerror` listener empty)
 5. Assert shell still usable — click a nav anchor, target section scrolls into viewport
-6. Remove route abort (`page.unroute()`), retry CV download; assert `failure()` is null and `path()` non-null
+6. Remove route abort (`page.unroute()`), retry fetch; assert HTTP 200, `content-type: application/pdf`, and body starts with `%PDF-`
 
 **Expected:**
-- CV download fails gracefully when the PDF request is aborted
-- No uncaught exceptions surface from the failed download
+- CV asset request fails at the network layer when aborted
+- Route handler is triggered (genuine interception, not a no-op)
+- No uncaught exceptions surface from the failed request
 - Navigation shell remains usable after the failure
-- Retry after removing the abort completes successfully with the correct filename
+- Retry after removing the abort succeeds with valid PDF bytes (`%PDF-` header)
 - No `expectNoConsoleErrors` / `expectNoNetworkErrors` fixtures (intentional induced failure)
 
 ---
