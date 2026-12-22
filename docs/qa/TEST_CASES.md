@@ -33,6 +33,9 @@
 | TC-020 | Invalid route returns graceful 404, shell recovers | P1 | `negative.spec.ts` | Done |
 | TC-027 | Scroll extremes + deep-link jump | P2 | `scroll.spec.ts` | Done |
 | TC-030 | SEO/metadata completeness (title, description, lang, charset, viewport) | P2 | `seo.spec.ts` | Done |
+| TC-031 | CV download abort then recovery | P1 | `negative-resilience.spec.ts` | Done |
+| TC-032 | Broken static asset does not break page shell | P1 | `negative-resilience.spec.ts` | Done |
+| TC-033 | Invalid query parameters and nonexistent anchor hash | P1 | `negative-resilience.spec.ts` | Done |
 
 ---
 
@@ -441,11 +444,69 @@
 
 **Why it adds value:** TC-012 covers `og:url`/`og:image` only. This extends metadata hygiene to core document metadata for SEO and sharing.
 
+---
+
+## TC-031: CV download abort then recovery
+
+**Priority:** P1  **Component:** CV download — network failure resilience  **Spec File:** `negative-resilience.spec.ts`
+
+**Steps:**
+1. Navigate to homepage
+2. Abort `**/CV_Dmitry_Zorin_QA_Engineer.pdf` requests via `page.route()` → `route.abort()`
+3. Click Nav CV button; assert download `failure()` is non-null (download did not complete)
+4. Assert no uncaught page exceptions (`pageerror` listener empty)
+5. Assert shell still usable — click a nav anchor, target section scrolls into viewport
+6. Remove route abort (`page.unroute()`), retry CV download; assert `failure()` is null and `path()` non-null
+
+**Expected:**
+- CV download fails gracefully when the PDF request is aborted
+- No uncaught exceptions surface from the failed download
+- Navigation shell remains usable after the failure
+- Retry after removing the abort completes successfully with the correct filename
+- No `expectNoConsoleErrors` / `expectNoNetworkErrors` fixtures (intentional induced failure)
+
+---
+
+## TC-032: Broken static asset does not break page shell
+
+**Priority:** P1  **Component:** Static assets — image/CSS/JS failure resilience  **Spec File:** `negative-resilience.spec.ts`
+
+**Steps:**
+1. Abort image asset requests (`**/*.{png,jpg,jpeg,svg,webp,ico}`) via `page.route()` → `route.abort()`
+2. Navigate to homepage and wait for `load`
+3. Assert no uncaught page exceptions
+4. Assert core sections (`#about`, `#expertise`, `#contact`) still render
+
+**Expected:**
+- Failed/missing static assets do not throw uncaught exceptions
+- Page shell remains functional and core content is visible despite asset failures
+- No `expectNoConsoleErrors` / `expectNoNetworkErrors` fixtures (intentional induced failure)
+
+---
+
+## TC-033: Invalid query parameters and nonexistent anchor hash
+
+**Priority:** P1  **Component:** URL handling — query params and anchor hashes  **Spec File:** `negative-resilience.spec.ts`
+
+**Steps:**
+1. Navigate to `/?invalid=query&foo=bar`; assert HTTP 200, no uncaught exceptions, `#about` renders
+2. Navigate to `/#nonexistent-section`; assert HTTP 200, no uncaught exceptions, `#about` renders
+3. Assert no uncaught exceptions across both URL edge cases
+
+**Expected:**
+- Invalid query parameters load gracefully (server ignores unknown query string)
+- Nonexistent anchor hash loads gracefully (no scroll target, but no crash)
+- Homepage shell renders correctly in both cases
+- No `expectNoConsoleErrors` / `expectNoNetworkErrors` fixtures
+
+---
+
 **Version History:**
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
 | 1.3 | 2026-12-22 | Dmitry Zorin | Added TC-013 (PS-23) — downloaded CV PDF integrity and currency check using Node built-ins only |
 | 1.4 | 2026-12-22 | Dmitry Zorin | Added TC-014 (PS-27), TC-015 (PS-24), TC-016 (PS-25), TC-017 (PS-30), TC-020 (PS-26), TC-027 (PS-28), TC-030 (PS-29) |
+| 1.5 | 2026-12-22 | Dmitry Zorin | PS-Wave2 Batch 1: Added TC-031 (CV download abort & recovery), TC-032 (broken static asset resilience), TC-033 (invalid query params & nonexistent anchor hash) in `negative-resilience.spec.ts` |
 
 ---
 
@@ -465,3 +526,5 @@
 | 1.1 | 2026-12-17 | Dmitry Zorin | Added TC-010 (stats-heights.spec.ts) verifying equal Stats card heights on mobile (Jira PS-6 / PS-5 M5 fix verification) |
 | 1.2 | 2026-12-21 | Dmitry Zorin | PS-18: Added TC-011 (skip-link smoke check) and TC-012 (OG metadata smoke check); expanded TC-008 to multi-state axe scans; updated TC-005 expected headers/download completion |
 | 1.3 | 2026-12-21 | Dmitry Zorin | PS-19 Phase B: Replaced fragile `div.clip-tag` locator in TC-010 with stable `data-testid="hero-stat-card"` via `HomePage.statsCards()` POM update; no spec logic changes |
+| 1.4 | 2026-12-22 | Dmitry Zorin | Added TC-014 (PS-27), TC-015 (PS-24), TC-016 (PS-25), TC-017 (PS-30), TC-020 (PS-26), TC-027 (PS-28), TC-030 (PS-29) |
+| 1.5 | 2026-12-22 | Dmitry Zorin | PS-Wave2 Batch 1: Added TC-031, TC-032, TC-033 in `negative-resilience.spec.ts` |

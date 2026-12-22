@@ -29,11 +29,11 @@ Validate the portfolio website's functional, responsive, and accessibility requi
 
 | Category | Coverage |
 |----------|----------|
-| **Functional** | Homepage load with zero errors; navigation anchor scrolling (desktop); mobile hamburger drawer; Expertise tab switching with ARIA state management; CV PDF download validation; external link attributes (GitHub, LinkedIn); footer QUICK LINKS anchor scrolling; full keyboard navigation (Tab/focus, roving tabIndex); expertise tabs WAI-ARIA keyboard navigation (Arrow keys, Home, End); contact block content rendering |
+| **Functional** | Homepage load with zero errors; navigation anchor scrolling (desktop); mobile hamburger drawer; Expertise tab switching with ARIA state management; CV PDF download validation (incl. abort/failure & recovery per TC-031); external link attributes (GitHub, LinkedIn); footer QUICK LINKS anchor scrolling; full keyboard navigation (Tab/focus, roving tabIndex); expertise tabs WAI-ARIA keyboard navigation (Arrow keys, Home, End); contact block content rendering; invalid route/query/hash handling (TC-020, TC-033); broken static asset resilience (TC-032) |
 | **Responsive** | Layout correctness at 3 viewports: Chromium desktop (1280×720), Mobile Chrome Pixel 5 (393×851), Mobile Safari iPhone 12 (390×844); no horizontal overflow at narrow widths; hero Stats cards render with equal heights at mobile widths |
 | **Console Health** | Zero `console.error` messages; zero uncaught page exceptions; zero failed network requests (4xx/5xx for same-origin resources) |
 | **Accessibility** | Axe-core scan for critical and serious WCAG violations; ARIA `role`/`aria-selected` validation on interactive tabs |
-| **Assets** | CV PDF file returns 200 OK with `content-type: application/pdf` and `content-disposition: inline` (live site behavior); downloaded file content validated for integrity and currency (TC-013) |
+| **Assets** | CV PDF file returns 200 OK with `content-type: application/pdf` and `content-disposition: inline` (live site behavior); downloaded file content validated for integrity and currency (TC-013); CV download abort/failure & recovery (TC-031); broken static asset (404/failed load) does not break page shell (TC-032) |
 | **SEO/Metadata** | Skip-link present and functional (TC-011); `og:url`, `og:image` metadata present (TC-012); core document metadata: `<title>`, `description`, `lang`, `charset`, `viewport` (TC-030) |
 
 ### 2.2 Out of Scope
@@ -65,6 +65,9 @@ Validate the portfolio website's functional, responsive, and accessibility requi
 | **P1** | Keyboard navigation broken (skip-link unreachable, interactive elements not focusable, roving tabIndex not working) | TC-015 | Keyboard-only users cannot navigate the site; WCAG 2.1.1 gap |
 | **P1** | Expertise tabs WAI-ARIA keyboard navigation broken (arrow keys, Home/End, roving tabIndex, synchronization) | TC-016 | Keyboard users cannot navigate expertise tabs; WCAG 2.1.1, 2.4.3 gap |
 | **P1** | Invalid route crashes app or leaves shell unusable | TC-020 | Users hitting mistyped URLs are stranded; unprofessional error handling |
+| **P1** | CV download hangs/fails on network interruption and leaves shell unusable | TC-031 | Core user goal blocked during flaky network; poor error resilience |
+| **P1** | Broken/missing static asset (404/failed load) crashes page or breaks shell | TC-032 | Asset failure cascades into broken page; unprofessional degradation |
+| **P1** | Invalid query parameters or nonexistent anchor hash crashes app | TC-033 | Users hitting malformed URLs are stranded; unprofessional error handling |
 | **P2** | Footer quick links broken or do not scroll | TC-014 | Secondary navigation path broken; users cannot reach sections from footer |
 | **P2** | Core document metadata missing (`<title>`, `description`, `lang`, `charset`, `viewport`) | TC-030 | SEO and sharing degraded; document not properly identified |
 
