@@ -28,7 +28,7 @@
 | TC-013 | Downloaded CV PDF integrity and currency | P0 | `cv-download.spec.ts` | Done |
 | TC-014 | Footer quick links scroll to sections | P2 | `footer-nav.spec.ts` | Done |
 | TC-015 | Full keyboard navigation (Tab / focus management) | P1 | `keyboard-nav.spec.ts` | Done |
-| TC-016 | Expertise tabs keyboard activation (Enter / Space) | P1 | `expertise-tabs.spec.ts` | Done |
+| TC-016 | Expertise tabs WAI-ARIA keyboard navigation (Arrow keys, Home, End) | P1 | `expertise-tabs.spec.ts` | Done |
 | TC-017 | Contact block renders (CV button + contact details) | P2 | `contact.spec.ts` | Done |
 | TC-020 | Invalid route returns graceful 404, shell recovers | P1 | `negative.spec.ts` | Done |
 | TC-027 | Scroll extremes + deep-link jump | P2 | `scroll.spec.ts` | Done |
@@ -303,42 +303,59 @@
 
 ## TC-015: Full keyboard navigation (Tab / focus management)
 
-**Priority:** P1  **Component:** Homepage — keyboard accessibility  **Spec File:** `keyboard-nav.spec.ts`  **Jira:** PS-24
+**Priority:** P1  **Component:** Homepage — keyboard accessibility  **Spec File:** `keyboard-nav.spec.ts`  **Jira:** PS-24, PS-32
 
 **Steps:**
 1. Navigate to `/`
-2. Press `Tab` from `<body>` — assert skip-link receives focus
-3. Press `Tab` again — assert focus moves to a visible, enabled interactive element (`<a>` or `<button>`)
-4. Focus CV button directly — assert it receives focus
+2. Assert initial page load does not auto-focus `#expertise` or scroll away from top (scrollY = 0, activeElement = body, first tab has `aria-selected="true"` and `tabIndex="0"` but is not focused)
+3. Press `Tab` from `<body>` — assert skip-link receives focus
+4. Press `Tab` again — assert focus moves to a visible, enabled interactive element (`<a>` or `<button>`)
+5. Scroll to Expertise tablist, focus active tab — assert roving `tabIndex`: active tab has `tabIndex="0"`, inactive tabs have `tabIndex="-1"`; Tab enters tablist once on active tab and moves out on next `Tab` press
+6. Focus CV button directly — assert it receives focus
 
 **Expected:**
 - Skip-link (`Skip to content`) is keyboard-reachable and focusable
 - Tab moves focus through interactive elements in logical DOM order
+- Expertise tablist uses roving `tabIndex`: `Tab` enters once on active tab, exits on next `Tab`
+- Initial page load: no auto-focus on `#expertise`, no scroll away from top
 - CV button is keyboard-focusable
 - Zero console errors, zero uncaught page exceptions, zero failed same-origin requests
 
-**Why it adds value:** TC-011 covers skip-link focus only. No full keyboard journey, focus-order, or interactive-element focusability test exists.
+**Why it adds value:** TC-011 covers skip-link focus only. No full keyboard journey, focus-order, or interactive-element focusability test exists. PS-32 adds roving `tabIndex` verification for the Expertise tablist.
 
 ---
 
-## TC-016: Expertise tabs keyboard activation (Enter / Space)
+## TC-016: Expertise tabs WAI-ARIA keyboard navigation (Arrow keys, Home, End)
 
-**Priority:** P1  **Component:** Expertise tabs  **Spec File:** `expertise-tabs.spec.ts`  **Jira:** PS-25
+**Priority:** P1  **Component:** Expertise tabs  **Spec File:** `expertise-tabs.spec.ts`  **Jira:** PS-25, PS-32
 
 **Steps:**
 1. Navigate to `/` and scroll to `#expertise`
 2. Assert 4 tabs render with `role="tab"`
-3. Focus each tab and press `Enter` — assert `aria-selected="true"` and panel heading updates
-4. Focus last tab and press `Space` — assert activation
-5. Assert non-active tabs have `aria-selected="false"`
+3. Assert initial ARIA state: active tab (Strategy & Design) has `aria-selected="true"`, `tabIndex="0"`, is not focused (body is focused)
+4. Focus first tab — assert full sync (focus, `aria-selected`, `tabIndex`, `aria-controls`/`aria-labelledby`, panel content)
+5. Press `ArrowRight` — assert focus/selection moves to next tab (Strategy & Design → E2E & Regression), full sync verified
+6. Press `ArrowRight` — assert focus/selection moves to next tab (E2E & Regression → API & Data), full sync verified
+7. Press `ArrowRight` — assert focus/selection moves to next tab (API & Data → Automation), full sync verified
+8. Press `ArrowRight` — assert wraps from last tab (Automation) to first (Strategy & Design), full sync verified
+9. Press `ArrowLeft` — assert focus/selection moves to previous tab (Strategy & Design → Automation), full sync verified
+10. Press `ArrowLeft` — assert focus/selection moves to previous tab (Automation → API & Data), full sync verified
+11. Press `ArrowLeft` — assert focus/selection moves to previous tab (API & Data → E2E & Regression), full sync verified
+12. Press `Home` — assert jumps to first tab (Strategy & Design), full sync verified
+13. Press `End` — assert jumps to last tab (Automation), full sync verified
+14. Press `Enter` on focused tab — assert activates tab, full sync verified
+15. Press `Space` on focused tab — assert activates tab, full sync verified
 
 **Expected:**
-- Each tab is keyboard-focusable
-- Enter/Space activates the focused tab and updates `aria-selected`
-- Panel heading matches the activated tab
-- Non-active tabs retain `aria-selected="false"`
+- Each tab is keyboard-focusable via arrow keys
+- `ArrowRight`/`ArrowLeft` move focus and selection with wrapping
+- `Home`/`End` jump to first/last tab respectively
+- Synchronization across `document.activeElement`, `aria-selected`, `tabIndex` (0 vs -1), `aria-controls`/`aria-labelledby`, and visible `tabpanel` content
+- Enter/Space activate focused tab (backward compatibility)
+- Non-active tabs have `aria-selected="false"` and `tabIndex="-1"`
+- Zero console errors, zero uncaught page exceptions, zero failed same-origin requests
 
-**Why it adds value:** TC-004 covers click-based tab switching with ARIA state. No keyboard activation (Enter/Space) test exists for the expertise tabs. Note: ArrowRight/Left roving focus is not implemented by the SUT and is therefore not asserted.
+**Why it adds value:** TC-004 covers click-based tab switching with ARIA state. Original TC-016 covered only Enter/Space activation. PS-31/PR #11 implemented full WAI-ARIA roving `tabIndex` and arrow-key navigation; this test verifies the complete tablist keyboard interaction pattern per WAI-ARIA Authoring Practices.
 
 ---
 
