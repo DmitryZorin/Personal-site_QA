@@ -76,6 +76,12 @@ Validate the portfolio website's functional, responsive, and accessibility requi
 - P1 failures block merge (warning threshold configurable)
 - P2 failures advisory only; logged for manual review
 
+**Limitation:** TC-031 verifies network-layer abort/recovery on `**/CV_*.pdf` rather than native `<a download>`
+UI clicks because browser download interception and `download.failure()` are not reliably assertable across
+all Playwright engines (route interception does not fire for download clicks in some engines, and
+`download.failure()` can return `null` even offline). This is a browser/Playwright download-interception
+limitation, not a confirmed SUT defect; UI-click download-failure behavior remains a manual/smoke check.
+
 ---
 
 ## 4. Test Environments & Viewports

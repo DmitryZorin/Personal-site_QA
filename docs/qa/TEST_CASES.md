@@ -466,6 +466,12 @@
 - Retry after removing the abort succeeds with valid PDF bytes (`%PDF-` header)
 - No `expectNoConsoleErrors` / `expectNoNetworkErrors` fixtures (intentional induced failure)
 
+**Limitation:** Native `<a download>` UI clicks and `download.failure()` are not reliably interceptable or
+assertable across all Playwright engines (route interception does not fire for download clicks in some
+engines, and `download.failure()` can return `null` even offline). TC-031 therefore verifies
+network-layer abort/recovery on `**/CV_*.pdf` plus `%PDF-` re-download after `page.unroute()`. UI-click
+download-failure behavior remains a manual/smoke check.
+
 ---
 
 ## TC-032: Broken static asset does not break page shell
