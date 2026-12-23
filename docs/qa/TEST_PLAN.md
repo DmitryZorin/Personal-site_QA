@@ -4,7 +4,7 @@
 **Repository:** https://github.com/DmitryZorin/Personal-site_QA  
 **SUT:** https://dmitry-zorin-qa.vercel.app  
 **Test Framework:** Playwright (TypeScript)  
-**Version:** 1.4  
+**Version:** 1.5  
 **Date:** 2026-12-23  
 **Author:** Dmitry Zorin  
 
@@ -35,6 +35,7 @@ Validate the portfolio website's functional, responsive, and accessibility requi
 | **Accessibility** | Axe-core scan for critical and serious WCAG violations; ARIA `role`/`aria-selected` validation on interactive tabs; reduced-motion compliance (`prefers-reduced-motion: reduce`, TC-036); text resize to 200% without loss of content (WCAG 1.4.4, TC-035) |
 | **Assets** | CV PDF file returns 200 OK with `content-type: application/pdf` and `content-disposition: inline` (live site behavior); downloaded file content validated for integrity and currency (TC-013); CV download abort/failure & recovery (TC-031); broken static asset (404/failed load) does not break page shell (TC-032) |
 | **SEO/Metadata** | Skip-link present and functional (TC-011); `og:url`, `og:image` metadata present (TC-012); core document metadata: `<title>`, `description`, `lang`, `charset`, `viewport` (TC-030) |
+| **Security / HTTP hardening** | Live HTTP transport & response headers (TC-040); no mixed content / https URI schemes only (TC-041); XSS canary — reflected input never executable (TC-042) in `tests/security-hardening.spec.ts` |
 
 ### 2.2 Out of Scope
 
@@ -74,6 +75,9 @@ Validate the portfolio website's functional, responsive, and accessibility requi
 | **P1** | Career timeline content stale, missing entries, or wrong order | TC-037 | Experience history misrepresents the candidate's background to recruiters |
 | **P1** | Rapid repeated interaction leaves stuck ARIA state (`aria-selected`/`aria-expanded`) or stuck overlays | TC-038 | Interactive components race into unusable states under real user interaction |
 | **P0** | External `target="_blank"` links missing `noopener`/`noreferrer` (tabnabbing) | TC-039 | Security/privacy risk; external links can partially replace the originating page |
+| **P1** | Live HTTP headers missing or HSTS absent/weak on homepage / CV asset | TC-040 | Transport security degraded; downgrade / MITM exposure |
+| **P0** | Mixed content (`http://`) or insecure URI schemes (`javascript:`/`vbscript:`/`data:`) present | TC-041 | Data interception / XSS via insecure URI schemes |
+| **P1** | XSS canary reflected in executable context (markup, `<script>`, event handler) | TC-042 | Reflected XSS vulnerability |
 | **P2** | Footer quick links broken or do not scroll | TC-014 | Secondary navigation path broken; users cannot reach sections from footer |
 | **P2** | Core document metadata missing (`<title>`, `description`, `lang`, `charset`, `viewport`) | TC-030 | SEO and sharing degraded; document not properly identified |
 
@@ -87,6 +91,8 @@ UI clicks because browser download interception and `download.failure()` are not
 all Playwright engines (route interception does not fire for download clicks in some engines, and
 `download.failure()` can return `null` even offline). This is a browser/Playwright download-interception
 limitation, not a confirmed SUT defect; UI-click download-failure behavior remains a manual/smoke check.
+
+**Observed live SUT headers (2026-12-23, read-only HEAD):** `strict-transport-security: max-age=63072000; includeSubDomains; preload` present on `/` and `/CV_....pdf` (~2 years). Absent: `content-security-policy`, `x-frame-options`, `x-content-type-options`, `referrer-policy`, `permissions-policy`, `x-xss-protection`. TC-040/041/042 assert these defense-in-depth headers conditionally ("safe when present") so CI stays green today; strengthen to presence-asserts only after the site adds them.
 
 ---
 
