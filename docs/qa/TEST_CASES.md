@@ -3,8 +3,8 @@
 **Project:** Dmitry Zorin — QA Engineer Portfolio  
 **Repository:** https://github.com/DmitryZorin/Personal-site_QA  
 **Test Framework:** Playwright (TypeScript)  
-**Version:** 1.6  
-**Date:** 2026-12-22  
+**Version:** 1.7  
+**Date:** 2026-12-23  
 **Author:** Dmitry Zorin  
 
 ---
@@ -39,6 +39,9 @@
 | TC-034 | Dynamic viewport resize resilience (desktop → mobile → desktop) | P1 | `adaptive-layout.spec.ts` | Done |
 | TC-035 | Text zoom 200% reflow (WCAG 1.4.4) | P1 | `adaptive-layout.spec.ts` | Done |
 | TC-036 | Reduced motion compliance (`prefers-reduced-motion: reduce`) | P1 | `adaptive-layout.spec.ts` | Done |
+| TC-037 | Career / Experience timeline content & structure | P1 | `content-interaction.spec.ts` | Done |
+| TC-038 | Rapid double-clicks & UI state race conditions | P1 | `content-interaction.spec.ts` | Done |
+| TC-039 | External links tabnabbing protection | P0 | `content-interaction.spec.ts` | Done |
 
 ---
 
@@ -566,6 +569,72 @@ download-failure behavior remains a manual/smoke check.
 
 ---
 
+## TC-037: Career / Experience Timeline Content & Structure
+
+**Priority:** P1  **Jira:** PS-Wave2  **Component:** `#career` section  **Spec File:** `content-interaction.spec.ts`
+
+**Steps:**
+1. Navigate to `/` and wait for `load`.
+2. Scroll to `#career`.
+3. Assert the section header (`03 // CAREER`, "From courtroom to clean builds.") renders.
+4. Assert four timeline entries render as `.reveal` timeline cards.
+5. For each entry assert date range, role, company/location; verify reverse-chronological order:
+   1. 2022 — 2026 | Software QA Engineer | Qualitest — Petah Tikva, Israel (Microsoft Power BI)
+   2. 2021 — 2022 | Software QA Engineer | Elpisor Ltd — Rehovot, Israel (Web & Mobile product QA)
+   3. 2016 — 2021 | Roles Outside of Software / IT | Israel (transition into Software QA)
+   4. 2006 — 2016 | Lawyer | Novosibirsk, Russia (Legal practice & compliance)
+6. Assert date spans appear in descending order on the page.
+
+**Expected:**
+- `#career` section visible with header and exactly 4 timeline entries.
+- Entries ordered newest → oldest with no missing or duplicate entries.
+- Each entry carries date range + role + company/location.
+- Zero console errors, zero uncaught page exceptions, zero failed same-origin requests.
+
+**Why it adds value:** TC-002/TC-014 cover scrolling to #career but not its content. No test previously verified the career timeline's job entries, roles, companies, dates, or display order beyond mere section visibility.
+
+---
+
+## TC-038: Rapid Double-Clicks & UI State Race Conditions
+
+**Priority:** P1  **Jira:** PS-Wave2  **Component:** Expertise tabs, mobile drawer toggle, CV action  **Spec File:** `content-interaction.spec.ts`
+
+**Steps:**
+1. Navigate to `/`; collect uncaught `pageerror` events for the duration of the test.
+2. Rapid repeated clicks on all Expertise tabs (4 tabs × 4 cycles); assert final state: exactly one tab has `aria-selected="true"`, all others `aria-selected="false"`, panel heading matches the active tab.
+3. Mobile viewports only: rapid open/close cycles (5×) of the hamburger drawer toggle via a drawer link; assert drawer closes cleanly, no stuck overlay (`role="dialog"` count 0), toggle not stuck `aria-expanded="true"`. (Skipped on desktop where the toggle is hidden.)
+4. Rapid repeated clicks (5×) on the CV download action; assert a sane download count bound (1–5, no download spiral) and that the page remains interactive (Expertise tab switch still works).
+5. Assert `pageerror` list is empty; run `expectNoConsoleErrors()` / `expectNoNetworkErrors()`.
+
+**Expected:**
+- No duplicate or stuck ARIA states (`aria-selected`, `aria-expanded`) after rapid interaction.
+- No stuck overlays; drawer closed at the end of the sequence.
+- No uncaught `pageerror` events; shell remains interactive after rapid clicks/downloads.
+
+**Why it adds value:** TC-004/TC-016 cover single tab interactions; TC-003 covers a single drawer open/close. No test previously exercised rapid repeated interaction or asserted the absence of race-condition residues (stuck ARIA state, stuck overlays, uncaught exceptions).
+
+---
+
+## TC-039: External Links Tabnabbing Protection
+
+**Priority:** P0  **Jira:** PS-Wave2  **Component:** Nav, Footer, portfolio cards  **Spec File:** `content-interaction.spec.ts`
+
+**Steps:**
+1. Navigate to `/`.
+2. Catalog every `a[target="_blank"]` link on the page; assert the exact audited set of 6 (2 Nav + 2 Footer + 2 portfolio-card CTAs).
+3. For each link: assert external origin (different from SUT), `target="_blank"`, and `rel` includes `noopener` and/or `noreferrer` (tabnabbing protection). Attribute validation only — no live external requests.
+4. Explicit per-zone assertions: Nav GitHub/LinkedIn, Footer GitHub/LinkedIn, both portfolio-card "View on GitHub" CTAs with their exact `href`s.
+
+**Expected:**
+- Exactly 6 external `target="_blank"` links exist (any new un-audited link fails the count).
+- Every one carries `target="_blank"` with `rel` including `noopener` and/or `noreferrer`.
+- All `href`s point to the expected external targets (GitHub/LinkedIn profile and the two portfolio repo card CTAs).
+- No live external requests are made.
+
+**Why it adds value:** TC-006 (Nav + Footer socials) and TC-009 (portfolio card CTAs) assert exact `rel="noreferrer"` on known links but do not enumerate every external `target="_blank"` link on the page. TC-039 closes that gap: a full catalog count plus the tabnabbing `rel` property on every such link, covering any links added beyond the previously asserted set.
+
+---
+
 **Version History:**
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
@@ -573,6 +642,7 @@ download-failure behavior remains a manual/smoke check.
 | 1.4 | 2026-12-22 | Dmitry Zorin | Added TC-014 (PS-27), TC-015 (PS-24), TC-016 (PS-25), TC-017 (PS-30), TC-020 (PS-26), TC-027 (PS-28), TC-030 (PS-29) |
 | 1.5 | 2026-12-22 | Dmitry Zorin | PS-Wave2 Batch 1: Added TC-031 (CV download abort & recovery), TC-032 (broken static asset resilience), TC-033 (invalid query params & nonexistent anchor hash) in `negative-resilience.spec.ts` |
 | 1.6 | 2026-12-22 | Dmitry Zorin | PS-Wave2 Batch 2: Added TC-034 (dynamic viewport resize resilience), TC-035 (text zoom 200% reflow / WCAG 1.4.4), TC-036 (reduced motion compliance) in `adaptive-layout.spec.ts` |
+| 1.7 | 2026-12-23 | Dmitry Zorin | PS-Wave2 Batch 3 (Content Integrity & Interaction Robustness): Added TC-037 (career timeline content & structure), TC-038 (rapid double-clicks / UI state race conditions), TC-039 (external links tabnabbing protection) in `content-interaction.spec.ts` |
 
 ---
 
@@ -595,3 +665,4 @@ download-failure behavior remains a manual/smoke check.
 | 1.4 | 2026-12-22 | Dmitry Zorin | Added TC-014 (PS-27), TC-015 (PS-24), TC-016 (PS-25), TC-017 (PS-30), TC-020 (PS-26), TC-027 (PS-28), TC-030 (PS-29) |
 | 1.5 | 2026-12-22 | Dmitry Zorin | PS-Wave2 Batch 1: Added TC-031, TC-032, TC-033 in `negative-resilience.spec.ts` |
 | 1.6 | 2026-12-22 | Dmitry Zorin | PS-Wave2 Batch 2: Added TC-034 (dynamic viewport resize resilience), TC-035 (text zoom 200% reflow / WCAG 1.4.4), TC-036 (reduced motion compliance) in `adaptive-layout.spec.ts` |
+| 1.7 | 2026-12-23 | Dmitry Zorin | PS-Wave2 Batch 3 (Content Integrity & Interaction Robustness): Added TC-037 (career timeline content & structure), TC-038 (rapid double-clicks / UI state race conditions), TC-039 (external links tabnabbing protection) in `content-interaction.spec.ts` |

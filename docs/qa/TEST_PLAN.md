@@ -4,8 +4,8 @@
 **Repository:** https://github.com/DmitryZorin/Personal-site_QA  
 **SUT:** https://dmitry-zorin-qa.vercel.app  
 **Test Framework:** Playwright (TypeScript)  
-**Version:** 1.3  
-**Date:** 2026-12-22  
+**Version:** 1.4  
+**Date:** 2026-12-23  
 **Author:** Dmitry Zorin  
 
 ---
@@ -29,7 +29,7 @@ Validate the portfolio website's functional, responsive, and accessibility requi
 
 | Category | Coverage |
 |----------|----------|
-| **Functional** | Homepage load with zero errors; navigation anchor scrolling (desktop); mobile hamburger drawer; Expertise tab switching with ARIA state management; CV PDF download validation (incl. abort/failure & recovery per TC-031); external link attributes (GitHub, LinkedIn); footer QUICK LINKS anchor scrolling; full keyboard navigation (Tab/focus, roving tabIndex); expertise tabs WAI-ARIA keyboard navigation (Arrow keys, Home, End); contact block content rendering; invalid route/query/hash handling (TC-020, TC-033); broken static asset resilience (TC-032); dynamic viewport resize resilience desktop ↔ mobile ↔ desktop (TC-034); text-zoom 200% reflow (TC-035); reduced-motion compliance (TC-036) |
+| **Functional** | Homepage load with zero errors; navigation anchor scrolling (desktop); mobile hamburger drawer; Expertise tab switching with ARIA state management; CV PDF download validation (incl. abort/failure & recovery per TC-031); external link attributes (GitHub, LinkedIn); footer QUICK LINKS anchor scrolling; full keyboard navigation (Tab/focus, roving tabIndex); expertise tabs WAI-ARIA keyboard navigation (Arrow keys, Home, End); contact block content rendering; invalid route/query/hash handling (TC-020, TC-033); broken static asset resilience (TC-032); dynamic viewport resize resilience desktop ↔ mobile ↔ desktop (TC-034); text-zoom 200% reflow (TC-035); reduced-motion compliance (TC-036); career timeline content & structure at #career (TC-037); rapid double-click / UI state race conditions on tabs, drawer toggle and CV action (TC-038); external link tabnabbing protection (`rel` includes noopener/noreferrer) across Nav, Footer and portfolio cards (TC-039) |
 | **Responsive** | Layout correctness at 3 viewports: Chromium desktop (1280×720), Mobile Chrome Pixel 5 (393×851), Mobile Safari iPhone 12 (390×844); no horizontal overflow at narrow widths; hero Stats cards render with equal heights at mobile widths; layout survives desktop → mobile → desktop resize with no stuck drawer overlay (TC-034); layout reflows without overflow at 200% effective text zoom (TC-035) |
 | **Console Health** | Zero `console.error` messages; zero uncaught page exceptions; zero failed network requests (4xx/5xx for same-origin resources) |
 | **Accessibility** | Axe-core scan for critical and serious WCAG violations; ARIA `role`/`aria-selected` validation on interactive tabs; reduced-motion compliance (`prefers-reduced-motion: reduce`, TC-036); text resize to 200% without loss of content (WCAG 1.4.4, TC-035) |
@@ -71,6 +71,9 @@ Validate the portfolio website's functional, responsive, and accessibility requi
 | **P1** | Layout breaks under viewport resize — horizontal overflow or stuck mobile drawer overlay when resizing back to desktop | TC-034 | Users resizing/rotating devices see broken layout or blocked controls |
 | **P1** | Text resized to 200% clips content or forces two-dimensional scrolling | TC-035 | WCAG 1.4.4 failure; magnified text content becomes unusable |
 | **P1** | Reduced motion preference ignored — reveal animations delay content visibility | TC-036 | Vestibular users harmed by unrequested motion; content visibility delayed |
+| **P1** | Career timeline content stale, missing entries, or wrong order | TC-037 | Experience history misrepresents the candidate's background to recruiters |
+| **P1** | Rapid repeated interaction leaves stuck ARIA state (`aria-selected`/`aria-expanded`) or stuck overlays | TC-038 | Interactive components race into unusable states under real user interaction |
+| **P0** | External `target="_blank"` links missing `noopener`/`noreferrer` (tabnabbing) | TC-039 | Security/privacy risk; external links can partially replace the originating page |
 | **P2** | Footer quick links broken or do not scroll | TC-014 | Secondary navigation path broken; users cannot reach sections from footer |
 | **P2** | Core document metadata missing (`<title>`, `description`, `lang`, `charset`, `viewport`) | TC-030 | SEO and sharing degraded; document not properly identified |
 
