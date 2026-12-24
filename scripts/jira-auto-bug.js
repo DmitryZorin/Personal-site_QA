@@ -61,26 +61,37 @@ async function jiraRequest(path, { method = 'GET', body, retries = 2 } = {}) {
   throw lastErr || new Error(`Jira request failed: ${path}`);
 }
 async function searchJira(jql) {
-  if (JIRA_DRY_RUN) { INFO(`[dry-run] JQL search: ${jql}`); return { issues: [], total: 0 }; }
-  const res = await jiraRequest(`/rest/api/3/search/jql?jql=${encodeURIComponent(jql)}&maxResults=5&fields=key,summary,status,labels,created`);
-  if (!res.ok) {
-    const res2 = await jiraRequest(`/rest/api/3/search?jql=${encodeURIComponent(jql)}&maxResults=5&fields=key,summary,status,labels,created`);
-    if (!res2.ok) throw new Error(`Jira search failed HTTP ${res2.status}: ${redactToken(res2.body.slice(0, 300))}`);
-    return JSON.parse(res2.body);
-  }
-  return JSON.parse(res.body);
+  if (JIRA_DRY_RUN) { INFO(`[dry-run] JQL search: ${jql}`); return { issues: [], total: 0, error: null }; }
+  try {
+    const res = await jiraRequest(`/rest/api/3/search/jql?jql=${encodeURIComponent(jql)}&maxResults=5&fields=key,summary,status,labels,created`);
+    if (!res.ok) {
+      const res2 = await jiraRequest(`/rest/api/3/search?jql=${encodeURIComponent(jql)}&maxResults=5&fields=key,summary,status,labels,created`);
+      if (!res2.ok) { WARN(`Jira search failed HTTP ${res2.status}: ${redactToken(res2.body.slice(0, 300))}`); return { issues: [], total: 0, error: `HTTP ${res2.status}` }; }
+      return JSON.parse(res2.body);
+    }
+    return JSON.parse(res.body);
+  } catch (err) { WARN(`Jira search error: ${redactToken(err.message)}`); return { issues: [], total: 0, error: err.message }; }
 }
 async function findExistingByFingerprint(fpLabel) {
-  const jql = `project = ${JIRA_PROJECT_KEY} AND labels = "${fpLabel}" AND status NOT IN (Done, Rejected, "Won't Fix") ORDER BY created DESC`;
-  return searchJira(jql);
+  const jql = `project = ${JIRA_PROJECT_KEY} AND labels = "${fpLabel}" ORDER BY created DESC`;
+  const result = await searchJira(jql);
+  if (result.error) return result;
+  const openIssues = (result.issues || []).filter(i => { const st = i.fields?.status?.name || ""; return st !== "Done" && st !== "Rejected" && st !== "Won't Fix"; });
+  return { issues: openIssues, total: openIssues.length, error: null };
 }
 async function findExistingBySummary(testId, viewport) {
-  const jql = `project = ${JIRA_PROJECT_KEY} AND summary ~ "${testId}" AND summary ~ "${viewport}" AND status NOT IN (Done, Rejected, "Won't Fix") ORDER BY created DESC`;
-  return searchJira(jql);
+  const jql = `project = ${JIRA_PROJECT_KEY} AND summary ~ "${testId}" AND summary ~ "${viewport}" ORDER BY created DESC`;
+  const result = await searchJira(jql);
+  if (result.error) return result;
+  const openIssues = (result.issues || []).filter(i => { const st = i.fields?.status?.name || ""; return st !== "Done" && st !== "Rejected" && st !== "Won't Fix"; });
+  return { issues: openIssues, total: openIssues.length, error: null };
 }
 async function findTerminalByFingerprint(fpLabel) {
-  const jql = `project = ${JIRA_PROJECT_KEY} AND labels = "${fpLabel}" AND status IN (Done, Rejected, "Won't Fix") ORDER BY created DESC`;
-  return searchJira(jql);
+  const jql = `project = ${JIRA_PROJECT_KEY} AND labels = "${fpLabel}" ORDER BY created DESC`;
+  const result = await searchJira(jql);
+  if (result.error) return result;
+  const terminalIssues = (result.issues || []).filter(i => { const st = i.fields?.status?.name || ""; return st === "Done" || st === "Rejected" || st === "Won't Fix"; });
+  return { issues: terminalIssues, total: terminalIssues.length, error: null };
 }
 async function createIssue(issue) {
   if (JIRA_DRY_RUN) { INFO('[dry-run] POST /rest/api/3/issue payload:'); INFO(JSON.stringify(issue, null, 2)); return { key: 'DRY-RUN', created: true }; }
@@ -116,13 +127,13 @@ function buildDescription({ testId, title, spec, priority, viewport, projectKey,
     adfParagraph('Normalized error excerpt (timestamps/UIDs stripped):'),
     adfCodeBlock(errorExcerptText),
     adfHeading('Evidence'),
-    adfBullet([`**GitHub Actions run:** ${runUrl}`, `**Fingerprint:** \`fp:${fingerprint}\``, `**Artifacts:** download from the Actions run's Artifacts tab — playwright-report/, test-results/.`, artifacts ? `**Trace/screenshot:** ${artifacts}` : 'See Playwright HTML report attachments.']),
+    adfBullet([`**GitHub Actions run:** ${runUrl}`, `**Fingerprint:** \`fp-${fingerprint}\``, `**Artifacts:** download from the Actions run's Artifacts tab — playwright-report/, test-results/.`, artifacts ? `**Trace/screenshot:** ${artifacts}` : 'See Playwright HTML report attachments.']),
     adfHeading('Reproduce locally'),
     adfCodeBlock(`npx playwright test ${spec} --project=${viewportProject} --BASE_URL=${baseUrl}`),
     adfHeading('Triage routing (owner decision)'),
     adfBullet([`**Not a bug / flake:** move to \`Rejected\` with a reason comment.`, `**Fix later:** leave in \`New / Triage\` (backlog) or move to \`To Do\`.`, `**Fix now:** move to \`To Do\` / \`In Progress\`; agent creates branch \`fix/${projectKey}-<ticket>-<slug>\` from \`main\`, PR review, then merge.`]),
     adfHeading('History'),
-    adfBullet([`**First seen:** ${firstSeen}`, `**Fingerprint label:** fp:${fingerprint}`]),
+    adfBullet([`**First seen:** ${firstSeen}`, `**Fingerprint label:** fp-${fingerprint}`]),
   ];
   return { type: 'doc', version: 1, content };
 }
@@ -147,24 +158,39 @@ async function main() {
     const projectName = test.project?.name || 'unknown';
     const viewport = viewports.includes(projectName) ? projectName : viewports[0];
     const fp = fingerprint({ testId, spec, project: projectName, error: result.error });
-    const fpLabel = `fp:${fp}`;
+    const fpLabel = `fp-${fp}`;
     const attachments = result.attachments || [];
     const artifacts = attachments.map((a) => a.name || a.path).filter(Boolean).join(', ') || '(none in report)';
     let issueKey = null;
     try {
       const openMatch = await findExistingByFingerprint(fpLabel);
+      if (openMatch.error) {
+        WARN(`Jira search failed for ${testId} (${projectName}): ${openMatch.error}. Skipping ticket creation to avoid duplicates.`);
+        skipped++;
+        continue;
+      }
       if (openMatch.total > 0) {
         issueKey = openMatch.issues[0].key; INFO(`Duplicate found: ${issueKey} (open). Adding occurrence comment.`);
-        await addComment(issueKey, { body: { type: 'doc', version: 1, content: [ adfParagraph(`Recurrence of the same failure (fingerprint fp:${fp}).`), adfParagraph(`**Run:** ${runUrl} (commit ${commit})`), adfParagraph(`**Viewport:** ${projectName} — ${viewport}`), adfCodeBlock(errorExcerpt(result.error)), adfParagraph(`Previously reported in ${issueKey}.`) ] } });
+        await addComment(issueKey, { body: { type: 'doc', version: 1, content: [ adfParagraph(`Recurrence of the same failure (fingerprint fp-${fp}).`), adfParagraph(`**Run:** ${runUrl} (commit ${commit})`), adfParagraph(`**Viewport:** ${projectName} — ${viewport}`), adfCodeBlock(errorExcerpt(result.error)), adfParagraph(`Previously reported in ${issueKey}.`) ] } });
         commented++; continue;
       }
       const summaryMatch = await findExistingBySummary(testId, viewport);
+      if (summaryMatch.error) {
+        WARN(`Jira search failed for ${testId} (${projectName}): ${summaryMatch.error}. Skipping ticket creation to avoid duplicates.`);
+        skipped++;
+        continue;
+      }
       if (summaryMatch.total > 0) {
         issueKey = summaryMatch.issues[0].key; INFO(`Duplicate found (summary match): ${issueKey}. Adding occurrence comment.`);
         await addComment(issueKey, { body: { type: 'doc', version: 1, content: [ adfParagraph(`Possible recurrence of ${testId} on ${viewport}.`), adfParagraph(`**Run:** ${runUrl} (commit ${commit})`), adfCodeBlock(errorExcerpt(result.error)) ] } });
         commented++; continue;
       }
       const terminalMatch = await findTerminalByFingerprint(fpLabel);
+      if (terminalMatch.error) {
+        WARN(`Jira search failed for ${testId} (${projectName}): ${terminalMatch.error}. Skipping ticket creation to avoid duplicates.`);
+        skipped++;
+        continue;
+      }
       const regressionRef = terminalMatch.total > 0 ? terminalMatch.issues[0].key : null;
       const description = buildDescription({ testId, title, spec, priority, viewport, projectKey: JIRA_PROJECT_KEY, baseUrl, commit, runId, runUrl, error: result.error, fingerprint: fp, firstSeen: `${runUrl} (commit ${commit})`, artifacts });
       const labels = [...new Set([...JIRA_AUTO_LABELS, `tc:${testId}`, `priority:${priority}`, `viewport:${viewport}`, fpLabel])];
