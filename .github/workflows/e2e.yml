@@ -80,3 +80,31 @@ jobs:
           name: test-results
           path: test-results/
           retention-days: 30
+
+  triage-jira:
+    name: Triage stable production E2E failures → Jira
+    needs: [e2e]
+    runs-on: ubuntu-latest
+    if: ${{ failure() && (github.event_name == 'push' || github.event_name == 'schedule') && github.ref == 'refs/heads/main' }}
+    continue-on-error: true
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Download test results
+        uses: actions/download-artifact@v7
+        with:
+          name: test-results
+          path: test-results
+      - name: Auto-create Jira bugs on stable prod failures
+        env:
+          JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          JIRA_PROJECT_KEY: ${{ vars.JIRA_PROJECT_KEY || 'PS' }}
+          JIRA_ISSUE_TYPE: ${{ vars.JIRA_ISSUE_TYPE || 'Bug' }}
+          JIRA_AUTO_LABELS: ${{ vars.JIRA_AUTO_LABELS || 'repo:Personal-site_QA,auto-bug' }}
+          JIRA_DRY_RUN: ${{ vars.JIRA_DRY_RUN || '' }}
+          BASE_URL: ${{ inputs.base_url || 'https://dmitry-zorin-qa.vercel.app' }}
+          GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/jira-auto-bug.js

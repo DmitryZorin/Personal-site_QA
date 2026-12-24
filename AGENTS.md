@@ -25,3 +25,7 @@
 
 ### 4.3 Jira Key Linking
 - Keep Jira task keys (`PROJ-XX`) linked to test cases, plans, and specs when introduced (e.g., as a key column or in-line reference). Do not duplicate full documentation content unnecessarily.
+### 4.4 Auto-bug scope (Stage 3)
+- Automated Jira bug creation applies only to tests tagged `@prod-stable` in `tests/config/prod-stable-manifest.json`, running against the production `BASE_URL` on `push`/`schedule` to `main` (never `pull_request`/`workflow_dispatch`/previews/ad-hoc).
+- A ticket is created only after CI retries are exhausted (final status `failed`). Tests that pass on retry are not ticketed.
+- The triage job is fail-soft: Jira outages, missing secrets, or API errors never fail the pipeline (exit 0, `::warning` only).

@@ -2,7 +2,7 @@ import { test, expect } from './fixtures/test-base';
 import { HomePage } from './fixtures/page-objects/HomePage';
 import { NavPage } from './fixtures/page-objects/NavPage';
 
-test('TC-007: Responsive layout at 3 viewports', async ({
+test('TC-007: Responsive layout at 3 viewports @prod-stable', async ({
   page,
   expectNoConsoleErrors,
   expectNoNetworkErrors,

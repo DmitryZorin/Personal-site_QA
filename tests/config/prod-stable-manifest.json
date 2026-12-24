@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "description": "Stable production E2E tests eligible for automated Jira bug creation (Stage 3). Only failures of tests listed here, on production BASE_URL, after CI retries are exhausted, may auto-create a PS bug.",
+  "generated": "2026-12-24",
+  "tests": [
+    { "testId": "TC-001", "title": "Homepage loads without errors", "spec": "tests/homepage.spec.ts", "priority": "P0", "viewports": ["chromium-desktop", "mobile-chrome", "mobile-safari"], "jiraLabel": "tc:TC-001" },
+    { "testId": "TC-002", "title": "Desktop nav anchors scroll to sections", "spec": "tests/navigation.spec.ts", "priority": "P1", "viewports": ["chromium-desktop"], "jiraLabel": "tc:TC-002" },
+    { "testId": "TC-003", "title": "Mobile hamburger drawer opens/closes", "spec": "tests/navigation.spec.ts", "priority": "P1", "viewports": ["mobile-chrome", "mobile-safari"], "jiraLabel": "tc:TC-003" },
+    { "testId": "TC-004", "title": "Expertise tabs switch with ARIA state", "spec": "tests/expertise-tabs.spec.ts", "priority": "P1", "viewports": ["chromium-desktop", "mobile-chrome", "mobile-safari"], "jiraLabel": "tc:TC-004" },
+    { "testId": "TC-005", "title": "CV download returns valid PDF", "spec": "tests/cv-download.spec.ts", "priority": "P0", "viewports": ["chromium-desktop", "mobile-chrome", "mobile-safari"], "jiraLabel": "tc:TC-005" },
+    { "testId": "TC-006", "title": "External links have correct attributes", "spec": "tests/external-links.spec.ts", "priority": "P0", "viewports": ["chromium-desktop", "mobile-chrome", "mobile-safari"], "jiraLabel": "tc:TC-006" },
+    { "testId": "TC-007", "title": "Responsive layout at 3 viewports", "spec": "tests/responsive-layout.spec.ts", "priority": "P1", "viewports": ["chromium-desktop", "mobile-chrome", "mobile-safari"], "jiraLabel": "tc:TC-007" },
+    { "testId": "TC-010", "title": "Hero Stats cards have equal rendered heights on mobile", "spec": "tests/stats-heights.spec.ts", "priority": "P1", "viewports": ["mobile-chrome", "mobile-safari"], "jiraLabel": "tc:TC-010" }
+  ],
+  "scope": {
+    "triggers": ["push to main", "schedule"],
+    "baseUrl": "https://dmitry-zorin-qa.vercel.app",
+    "exclude": ["pull_request", "workflow_dispatch", "non-prod BASE_URL"]
+  }
+}
