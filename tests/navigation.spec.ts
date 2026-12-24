@@ -11,7 +11,7 @@ const SECTIONS = [
   { label: 'Contact', id: 'contact' },
 ];
 
-test('TC-002: Desktop nav anchors scroll to sections', async ({
+test('TC-002: Desktop nav anchors scroll to sections @prod-stable', async ({
   page,
   expectNoConsoleErrors,
   expectNoNetworkErrors,
@@ -40,7 +40,7 @@ test('TC-002: Desktop nav anchors scroll to sections', async ({
   });
 });
 
-test('TC-003: Mobile hamburger drawer opens/closes', async ({
+test('TC-003: Mobile hamburger drawer opens/closes @prod-stable', async ({
   page,
   expectNoConsoleErrors,
   expectNoNetworkErrors,

@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures/test-base';
 import { HomePage } from './fixtures/page-objects/HomePage';
 
-test('TC-001: Homepage loads without errors', async ({
+test('TC-001: Homepage loads without errors @prod-stable', async ({
   page,
   expectNoConsoleErrors,
   expectNoNetworkErrors,

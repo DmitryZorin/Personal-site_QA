@@ -11,7 +11,11 @@ export default defineConfig({
   retries: isCI ? 2 : 0,
   workers: isCI ? '50%' : undefined,
   reporter: isCI
-    ? [['blob'], ['html', { outputFolder: 'playwright-report', open: 'never' }]]
+    ? [
+        ['blob'],
+        ['html', { outputFolder: 'playwright-report', open: 'never' }],
+        ['json', { outputFile: 'test-results/e2e-results.json' }],
+      ]
     : [['html', { open: 'on-failure' }]],
   use: {
     baseURL,

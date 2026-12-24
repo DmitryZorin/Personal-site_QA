@@ -6,7 +6,7 @@ import { HomePage } from './fixtures/page-objects/HomePage';
 // catching real height regressions (e.g. a card growing by a text line).
 const HEIGHT_TOLERANCE_PX = 2;
 
-test('TC-010: Hero Stats cards have equal rendered heights on mobile', async ({
+test('TC-010: Hero Stats cards have equal rendered heights on mobile @prod-stable', async ({
   page,
 }) => {
   const home = new HomePage(page);

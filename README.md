@@ -125,3 +125,27 @@ This repository is part of a public portfolio testing ecosystem:
 - **API + Database Integrity suite:** https://github.com/DmitryZorin/Personal-site_api-db-integrity
 
 License: MIT
+
+## Auto-bug on stable production failures (Stage 3)
+
+Failures of tests tagged `@prod-stable` (listed in `tests/config/prod-stable-manifest.json`) that fail after CI retries on the production `BASE_URL` are automatically reported to Jira (project `PS`) by the `triage-jira` job in `.github/workflows/e2e.yml`.
+
+### Behavior
+- Runs only on `push`/`schedule` to `main` against the production URL (never `pull_request`, `workflow_dispatch`, or a non-prod `BASE_URL`).
+- Creates one Jira bug per eligible failing test (status `New / Triage`), with labels `repo:Personal-site_QA`, `auto-bug`, `tc:<TC-ID>`, `priority:<P0|P1>`, `viewport:<project>`, and `fp:<16-hex fingerprint>`.
+- Dedupes by fingerprint: if an open ticket with the same fingerprint exists, it adds an occurrence comment instead of creating a duplicate. Terminal-state tickets (`Done`/`Rejected`/`Won't Fix`) are treated as regressions and spawn a new bug referencing the prior ticket.
+- Triage routing is manual: not-a-bug → `Rejected`; fix later → `New / Triage` / backlog; fix now → `To Do` / `In Progress` (agent branch `fix/PS-<ticket>-<slug>`).
+
+### Required GitHub Secrets / Variables (repo Settings → Secrets and variables → Actions)
+| Name | Type | Example | Required |
+|------|------|---------|----------|
+| `JIRA_BASE_URL` | Secret | `https://dmitryzorin.atlassian.net` | yes |
+| `JIRA_EMAIL` | Secret | `dmitry@example.com` | yes |
+| `JIRA_API_TOKEN` | Secret | Atlassian API token | yes |
+| `JIRA_PROJECT_KEY` | Variable | `PS` | yes |
+| `JIRA_ISSUE_TYPE` | Variable | `Bug` | yes |
+| `JIRA_AUTO_LABELS` | Variable | `repo:Personal-site_QA,auto-bug` | yes |
+| `JIRA_DRY_RUN` | Variable | `1` | staging only |
+
+The job is fail-soft: missing secrets or Jira outages emit a `::warning` and exit 0 — they never fail the pipeline. Tokens are never logged.
+

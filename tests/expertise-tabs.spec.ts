@@ -9,7 +9,7 @@ const TABS = [
   { label: 'Automation', heading: 'Automation where it pays for itself', tabId: 'tab-automation', panelId: 'panel-automation' },
 ] as const;
 
-test('TC-004: Expertise tabs switch with ARIA state', async ({
+test('TC-004: Expertise tabs switch with ARIA state @prod-stable', async ({
   page,
   expectNoConsoleErrors,
   expectNoNetworkErrors,

@@ -7,7 +7,7 @@ import { FooterPage } from './fixtures/page-objects/FooterPage';
 const GITHUB_URL = 'https://github.com/DmitryZorin';
 const LINKEDIN_URL = 'https://www.linkedin.com/in/dmitry-zorin';
 
-test('TC-006: External links have correct attributes', async ({
+test('TC-006: External links have correct attributes @prod-stable', async ({
   page,
   expectNoConsoleErrors,
   expectNoNetworkErrors,

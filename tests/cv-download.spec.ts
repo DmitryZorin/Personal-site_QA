@@ -4,7 +4,7 @@ import { HomePage } from './fixtures/page-objects/HomePage';
 import { NavPage } from './fixtures/page-objects/NavPage';
 import { FooterPage } from './fixtures/page-objects/FooterPage';
 
-test('TC-005: CV download returns valid PDF', async ({
+test('TC-005: CV download returns valid PDF @prod-stable', async ({
   page,
   expectNoConsoleErrors,
   expectNoNetworkErrors,

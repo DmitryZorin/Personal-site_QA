@@ -12,6 +12,8 @@ Stage key: `e2e` (test-automation work), `later` (no fixed stage yet).
 | PS-23 | TC-013: Downloaded CV PDF integrity and currency check | e2e | N/A — being implemented in `feat/PS-23-cv-content-verification` | TC-013 spec added to `cv-download.spec.ts`; `npx tsc --noEmit` clean; `cv-download.spec.ts` passes across all 3 viewports; content markers (`Dmitry Zorin`, `dmitry-zorin-qa.vercel.app`, `%PDF-`, page count) validated on downloaded file |
 | PS-23 | Deep FlateDecode PDF text-stream verification | later | Node built-ins cannot decompress FlateDecode streams; adds dependency risk | Add PDF parser (e.g., `pdf-parse` or `pdfjs-dist`) to `package.json` and verify full CV text (name, role, year) in downloaded file; non-blocking for PS-23 |
 
+| PS-38 | Auto-bug creation for stable production E2E failures (Stage 3) | e2e | N/A | `fix/PS-38-e2e-auto-bug-on-failure` branch; `@prod-stable` manifest + tag on TC-001..TC-007, TC-010; `triage-jira` job in `.github/workflows/e2e.yml`; `scripts/jira-auto-bug.js`; `JIRA_DRY_RUN=1` verified; Jira secrets configured; one ticket per eligible failure, dedup by `fp:` label, fail-soft behavior verified |
+
 > **No open QA/test-automation tasks.** The companion site API + database feature (formerly QT-1) is tracked in the `Personal-site` repo roadmap (`docs/pending-tasks.md`, `PLAN.md`). QA tasks for that feature will be logged here once the site feature lands.
 
 ## Completed
