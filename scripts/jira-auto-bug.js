@@ -107,8 +107,34 @@ async function addComment(issueKey, commentBody) {
   INFO(`Added occurrence comment to ${issueKey}`);
 }
 function adfText(text) { return { type: 'text', text }; }
-function adfParagraph(text) { return { type: 'paragraph', content: [adfText(text)] }; }
-function adfHeading(text, level = 2) { return { type: 'heading', attrs: { level }, content: [adfText(text)] }; }
+// Parse inline markdown (**strong** and `code`) into ADF text nodes with marks
+function adfInline(text) {
+  const nodes = [];
+  const pattern = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+  let lastIndex = 0;
+  let match;
+  while ((match = pattern.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push({ type: 'text', text: text.slice(lastIndex, match.index) });
+    }
+    const m = match[0];
+    if (m.startsWith('**') && m.endsWith('**')) {
+      nodes.push({ type: 'text', text: m.slice(2, -2), marks: [{ type: 'strong' }] });
+    } else if (m.startsWith('`') && m.endsWith('`')) {
+      nodes.push({ type: 'text', text: m.slice(1, -1), marks: [{ type: 'code' }] });
+    }
+    lastIndex = match.index + m.length;
+  }
+  if (lastIndex < text.length) {
+    nodes.push({ type: 'text', text: text.slice(lastIndex) });
+  }
+  if (nodes.length === 0) {
+    nodes.push({ type: 'text', text });
+  }
+  return nodes;
+}
+function adfParagraph(text) { return { type: 'paragraph', content: adfInline(text) }; }
+function adfHeading(text, level = 2) { return { type: 'heading', attrs: { level }, content: adfInline(text) }; }
 function adfBullet(items) { return { type: 'bulletList', content: items.map((item) => ({ type: 'listItem', content: [adfParagraph(item)] })) }; }
 function adfCodeBlock(text, language = 'text') { return { type: 'codeBlock', attrs: { language }, content: [adfText(text)] }; }
 
@@ -122,14 +148,14 @@ function buildDescription({ testId, title, spec, priority, viewport, projectKey,
     adfHeading('Test case'),
     adfBullet([`**Test:** ${testId} — ${title}`, `**Priority:** ${priority}`, `**Spec:** \`${spec}\``, `**Test cases:** https://github.com/DmitryZorin/Personal-site_QA/blob/main/docs/qa/TEST_CASES.md`]),
     adfHeading('Environment'),
-    adfBullet([`**Viewport:** ${projectKey} — ${viewport}`, `**Target:** ${baseUrl} (production)`, `**Commit:** ${commit}`, `**Run:** #${runId}`]),
+    adfBullet([`**Viewport:** ${viewport}`, `**Target:** ${baseUrl} (production)`, `**Commit:** ${commit}`, `**Run:** #${runId}`]),
     adfHeading('Failure'),
     adfParagraph('Normalized error excerpt (timestamps/UIDs stripped):'),
     adfCodeBlock(errorExcerptText),
     adfHeading('Evidence'),
     adfBullet([`**GitHub Actions run:** ${runUrl}`, `**Fingerprint:** \`fp-${fingerprint}\``, `**Artifacts:** download from the Actions run's Artifacts tab — playwright-report/, test-results/.`, artifacts ? `**Trace/screenshot:** ${artifacts}` : 'See Playwright HTML report attachments.']),
     adfHeading('Reproduce locally'),
-    adfCodeBlock(`npx playwright test ${spec} --project=${viewportProject} --BASE_URL=${baseUrl}`),
+    adfCodeBlock(`BASE_URL=${baseUrl} npx playwright test ${spec} --project=${viewportProject}`),
     adfHeading('Triage routing (owner decision)'),
     adfBullet([`**Not a bug / flake:** move to \`Rejected\` with a reason comment.`, `**Fix later:** leave in \`New / Triage\` (backlog) or move to \`To Do\`.`, `**Fix now:** move to \`To Do\` / \`In Progress\`; agent creates branch \`fix/${projectKey}-<ticket>-<slug>\` from \`main\`, PR review, then merge.`]),
     adfHeading('History'),
@@ -171,7 +197,7 @@ async function main() {
       }
       if (openMatch.total > 0) {
         issueKey = openMatch.issues[0].key; INFO(`Duplicate found: ${issueKey} (open). Adding occurrence comment.`);
-        await addComment(issueKey, { body: { type: 'doc', version: 1, content: [ adfParagraph(`Recurrence of the same failure (fingerprint fp-${fp}).`), adfParagraph(`**Run:** ${runUrl} (commit ${commit})`), adfParagraph(`**Viewport:** ${projectName} — ${viewport}`), adfCodeBlock(errorExcerpt(result.error)), adfParagraph(`Previously reported in ${issueKey}.`) ] } });
+        await addComment(issueKey, { body: { type: 'doc', version: 1, content: [ adfParagraph(`Recurrence of the same failure (fingerprint fp-${fp}).`), adfParagraph(`**Run:** ${runUrl} (commit ${commit})`), adfParagraph(`**Viewport:** ${projectName}`), adfCodeBlock(errorExcerpt(result.error)), adfParagraph(`Previously reported in ${issueKey}.`) ] } });
         commented++; continue;
       }
       const summaryMatch = await findExistingBySummary(testId, viewport);
