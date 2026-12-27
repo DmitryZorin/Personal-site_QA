@@ -28,6 +28,18 @@ function collectTests(suites, acc = [], filePrefix = '') {
   for (const suite of suites) {
     const file = suite.file || filePrefix;
     if (suite.suites && suite.suites.length) collectTests(suite.suites, acc, file);
+    if (suite.specs && suite.specs.length) {
+      for (const spec of suite.specs) {
+        if (spec.tests && spec.tests.length) {
+          // Playwright JSON reporter: spec.title is the test name; tests[] holds
+          // per-retry results. Propagate spec title so extractTestId works.
+          for (const t of spec.tests) {
+            if (!t.title) t.title = spec.title;
+            acc.push({ ...t, _file: spec.file || file, _spec: spec.title });
+          }
+        }
+      }
+    }
     if (suite.tests && suite.tests.length) {
       for (const t of suite.tests) acc.push({ ...t, _file: file });
     }
