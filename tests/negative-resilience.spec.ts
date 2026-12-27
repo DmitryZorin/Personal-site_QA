@@ -22,8 +22,29 @@ test('TC-031: CV download network failure then recovery', async ({ page }) => {
 
   let intercepted = 0;
 
+  // Retry the initial homepage load: on a cold browser context the deployed
+  // SUT can intermittently serve Chrome's built-in error page
+  // (chrome-error://chromewebdata/), interrupting Playwright's navigation
+  // before the test can even begin. This pre-condition retry does not weaken
+  // any test assertion — every assertion downstream is unchanged.
+  async function gotoHomepageWithRetry(maxAttempts = 3): Promise<void> {
+    let lastError: Error | null = null;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        await home.goto();
+        return;
+      } catch (err) {
+        lastError = err instanceof Error ? err : new Error(String(err));
+        if (attempt < maxAttempts) {
+          await page.waitForTimeout(500);
+        }
+      }
+    }
+    throw lastError!;
+  }
+
   await test.step('navigate to homepage', async () => {
-    await home.goto();
+    await gotoHomepageWithRetry();
   });
 
   await test.step('abort CV PDF requests at the network layer', async () => {
