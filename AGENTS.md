@@ -30,6 +30,12 @@
 - A ticket is created only after CI retries are exhausted (final status `failed`). Tests that pass on retry are not ticketed.
 - The triage job is fail-soft: Jira outages, missing secrets, or API errors never fail the pipeline (exit 0, `::warning` only).
 
+### 4.5 Jira workflow (Stage 4)
+- Manual issue fetch: `C:\Work\QA_Practice\scripts\jira-fetch.js PS-XX` (read-only `GET /rest/api/3/issue/{key}`).
+- `/jira PS-XX` workflow: `.clinerules/workflows/jira.md` — admission gate requires repo match
+  (`repo:...` label = `Personal-site_QA`), active status (`To Do` / `In Progress` / `For Agent`),
+  and clear Acceptance Criteria before any edit; no autonomous Jira writes.
+
 ## KB Retro (session-end)
 
 Trigger: on explicit wrap-up/retro requests, and before closing non-trivial tasks.
