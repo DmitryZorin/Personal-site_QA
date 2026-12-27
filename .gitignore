@@ -9,3 +9,7 @@ next-env.d.ts
 playwright-report/
 test-results/
 .vercel/
+
+# Environment files (never commit real secrets)
+.env
+.env.local
